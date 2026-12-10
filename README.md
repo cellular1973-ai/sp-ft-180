@@ -23,10 +23,10 @@ Değerler Biot-Savart / Neumann hesabındandır; ölçümle doğrulanmadı.
 
 ## Uygulama (`sp_ft_180.html`)
 
-- Bluetooth bağlantısı (cihaz adı `SPFT180` veya `YB480`; bobin cihaz adından seçilir), Demo modu (cihazsız deneme, bobin elle seçilir)
+- Bluetooth bağlantısı (cihaz adı `SPFT180`, `YB480` veya `COIL200`; bobin cihaz adından seçilir), Demo modu (cihazsız deneme, bobin elle seçilir)
 - Uyku programı: sinüs, 1 dk yumuşak açılış → frekans f1'den f2'ye üstel iner → sabit → 1 dk yumuşak kapanış, kendiliğinden durur (varsayılan 30 µT, 30 dk, 10 → 3 Hz); aşama göstergesi
 - Sinyal: sinüs, darbe (%10–50 doluluk), 7,83 Hz dar darbe; frekans 0,5–200 Hz
-- Şiddet: 100–3000 mA tepe (YB-480: 10–500 mA)
+- Şiddet: 100–3000 mA tepe (YB-480: 10–500 mA, Coil200: 10–800 mA)
 - Oturum: 10 / 20 / 30 / 60 dk veya en fazla 12 adımlı program (hazır programlar + kendi adımlarınız)
 - Durum: bobin akımı, köprü gerilimi, besleme gerilimi, akım fazı, kalan süre, tahmini merkez ve tüp içi alan, dB/dt
 - Telefona kurulabilir (PWA), çevrimdışı açılır
@@ -46,6 +46,20 @@ Uyku için yastığın altına konan tek, düz bobin.
 | 30 µT için | ≈ 135 mA, 2 V, 0,14 W |
 
 Bu bobinle kartta akım ölçme direnci (R5) 50 mΩ olmalıdır. Değerler Biot-Savart hesabındandır; ölçümle doğrulanmadı.
+
+## Coil200 dairesel bobin (aynı sürücü kutusu)
+
+Coil200N×15H×120R: yastık altında da kullanılabilen çok katlı dairesel bobin.
+
+| | Değer |
+|---|---|
+| Biçim | Ø240 mm (ortalama yarıçap 120 mm), 15 mm yükseklik |
+| Sargı | 200 tur (25 eksenel × 8 radyal), Ø0,5 mm bakır, ≈ 151 m |
+| Elektrik | ölçülen 13 Ω · 24 mH |
+| Beyin merkezinde (bobinden 15 cm) | 233 µT/A; ensede (6 cm) 694 µT/A; bobin merkezinde 1045 µT/A |
+| 30 µT için | ≈ 130 mA, 0,11 W |
+
+En fazla 0,8 A (≈ 4 W ısı); yastık içinde yüksek akımda uzun süre kullanmayın. Kartta akım ölçme direnci 50 mΩ olmalıdır. Alan değerleri Biot-Savart hesabındandır.
 
 ## Sürücü kutusu
 
@@ -67,6 +81,8 @@ ESP32 DevKitC, Arduino-ESP32 core 3.x. Taslaktır, donanımda henüz denenmedi. 
 arduino-cli compile -b "esp32:esp32:esp32:PartitionScheme=huge_app" --upload -p COMx firmware/spft180_surucu
 # YB-480 yastık bobini (Bluetooth adı YB480)
 arduino-cli compile -b "esp32:esp32:esp32:PartitionScheme=huge_app" --build-property "compiler.cpp.extra_flags=-DBOBIN_YB480" --upload -p COMx firmware/spft180_surucu
+# Coil200 dairesel bobin (Bluetooth adı COIL200)
+arduino-cli compile -b "esp32:esp32:esp32:PartitionScheme=huge_app" --build-property "compiler.cpp.extra_flags=-DBOBIN_C200" --upload -p COMx firmware/spft180_surucu
 ```
 
 Uyku profili hesabının masaüstü testi: `g++ -std=c++17 firmware/spft180_surucu/test/uyku_test.cpp -o uyku_test && ./uyku_test`

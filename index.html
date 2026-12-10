@@ -116,9 +116,10 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
         <button class="primary" id="btnConnect">Cihaza bağlan</button>
         <button id="btnDemo">Demo</button>
       </div>
-      <div class="seg two" role="group" aria-label="Bobin" id="coilSeg">
+      <div class="seg three" role="group" aria-label="Bobin" id="coilSeg">
         <button data-coil="SPFT180" aria-pressed="true">SP-FT-180 toroid</button>
         <button data-coil="YB480" aria-pressed="false">YB-480 yastık</button>
+        <button data-coil="COIL200" aria-pressed="false">Coil200 dairesel</button>
       </div>
       <p class="hint">Bağlanınca bobin cihazın adından seçilir; Demo seçili bobinle çalışır.</p>
       <div class="msg warn" id="support" hidden></div>
@@ -260,6 +261,10 @@ const COILS = {
     l1: "Beyin merkezinde (bobinden 15 cm, tepe)", l2: "Ensede (bobinden 6 cm)", ub: "Alan hedefi, beyin merkezinde",
     R: 15.32, L: 16.52e-3, yb: true,
     note: "Alan değerleri Biot-Savart hesabından (480 × 320 mm stadyum spiral, 144 tur Ø0,5 mm Cu, 173 m): bobin ekseninde 15 cm yukarıda 222 µT/A, 6 cm'de 429 µT/A; baş 12 cm yana kayınca ≈ %7 düşer. Bobin 15,2 Ω / 16,5 mH; 30 µT için ≈ 135 mA, 0,14 W. Ölçümle doğrulanmadı. Tıbbi cihaz değildir." },
+  COIL200: { ad: "COIL 200", alt: "Dairesel bobin · 200 tur", ut1: 233.4, ut2: 693.5, imax: 800, amp: [10, 800, 5, 130],
+    l1: "Beyin merkezinde (bobinden 15 cm, tepe)", l2: "Ensede (bobinden 6 cm)", ub: "Alan hedefi, beyin merkezinde",
+    R: 13.08, L: 24e-3, yb: true,
+    note: "Coil200N×15H×120R: Ø240 mm dairesel, 200 tur (25 × 8 kat), Ø0,5 mm Cu, 151 m; ölçülen 13 Ω / 24 mH. Yastık altında bobin ekseninde 15 cm yukarıda 233 µT/A, 6 cm'de 694 µT/A (Biot-Savart). 30 µT için ≈ 130 mA, 0,11 W. Yüksek akımda (0,8 A) ≈ 4 W ısınır; yastık içinde uzun süre kullanmayın. Ölçümle doğrulanmadı. Tıbbi cihaz değildir." },
 };
 let C = COILS.SPFT180;
 // uyku.h ile ayni profil: 60 s acilis, kalanin %65'i ustel kayma, %35 sabit, 60 s kapanis; genlik en az %10
@@ -386,7 +391,7 @@ function syncUyku() {
 
 function setCoil(name) {
   C = COILS[name] || COILS.SPFT180;
-  const key = C === COILS.YB480 ? "YB480" : "SPFT180";
+  const key = Object.keys(COILS).find((k) => COILS[k] === C);
   for (const b of $("coilSeg").children) b.setAttribute("aria-pressed", b.dataset.coil === key);
   $("title").innerHTML = `${C.ad}<small>${C.alt}</small>`;
   document.title = C.ad.replace(/ /g, "-");
@@ -430,7 +435,7 @@ async function pushAll() {
 }
 $("btnConnect").onclick = async () => {
   try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "SPFT180" }, { name: "YB480" }], optionalServices: [SVC] });
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "SPFT180" }, { name: "YB480" }, { name: "COIL200" }], optionalServices: [SVC] });
     dev.addEventListener("gattserverdisconnected", () => { setConn(false, "Bağlantı koptu"); clearInterval(pollTimer); cmdCh = staCh = null; });
     const svc = await (await dev.gatt.connect()).getPrimaryService(SVC);
     cmdCh = await svc.getCharacteristic(CMD);
