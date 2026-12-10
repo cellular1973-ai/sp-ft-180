@@ -1,0 +1,113 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <title>Uyku ürünleri — Maliyet ve fiyatlandırma</title>
+  <style>
+    :root {
+      color-scheme: light;
+      --paper: #fcfbf7;
+      --ink: #192522;
+      --muted: #455853;
+      --line: #d8e1da;
+      --accent: #124c3e;
+      --tint: #e8f3ed;
+      --white: #fff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; color: var(--ink); background: var(--paper); font: 16px/1.55 "Segoe UI", system-ui, sans-serif; }
+    main { width: min(1180px, calc(100% - 48px)); margin: 52px auto 64px; }
+    header { border-top: 5px solid var(--accent); padding-top: 22px; margin-bottom: 26px; }
+    h1, h2, p { margin: 0; }
+    h1 { font: 600 clamp(2rem, 5vw, 3.25rem)/1.08 Georgia, serif; letter-spacing: -.025em; }
+    h2 { font-size: 1.05rem; margin-bottom: 8px; }
+    .summary { max-width: 820px; margin-top: 16px; }
+    .assumptions { color: var(--muted); margin-top: 12px; max-width: 880px; }
+    .table-frame { overflow-x: auto; border: 1px solid var(--line); border-radius: 12px; background: var(--white); }
+    .table-frame:focus-visible { outline: 3px solid var(--accent); outline-offset: 4px; }
+    table { width: 100%; min-width: 770px; border-collapse: collapse; font-variant-numeric: tabular-nums; }
+    caption { text-align: left; padding: 14px 16px; font-weight: 650; }
+    th, td { border-inline-start: 1px solid var(--line); border-top: 1px solid var(--line); padding: 12px 16px; text-align: left; vertical-align: top; }
+    tr > :first-child { border-inline-start: 0; }
+    thead th { background: #243e37; color: var(--white); }
+    thead th:first-child { width: 31%; }
+    tbody th { font-weight: 550; background: #f6f8f5; }
+    tbody td:last-child { background: #f1f8f3; }
+    .total > * { font-weight: 700; }
+    .price > *, .price > td:last-child { color: var(--accent); background: var(--tint); font-weight: 750; }
+    .number { white-space: nowrap; }
+    .notes { margin-top: 27px; }
+    ul { margin: 0; padding-left: 22px; }
+    li + li { margin-top: 9px; }
+    a { color: var(--accent); text-underline-offset: 2px; }
+    code { font-size: .88em; }
+    @media (max-width: 600px) {
+      main { width: calc(100% - 28px); margin-top: 24px; }
+      th, td { padding: 10px 12px; }
+    }
+    @page { size: A4 landscape; margin: 10mm; }
+    @media print {
+      body { background: white; font-size: 10pt; }
+      main { width: 100%; margin: 0; }
+      header { padding-top: 8px; margin-bottom: 12px; }
+      h1 { font-size: 24pt; }
+      .summary, .assumptions { margin-top: 5px; }
+      .table-frame { overflow: visible; border-radius: 0; }
+      table { min-width: 0; }
+      caption, th, td { padding: 4px 7px; }
+      thead { display: table-header-group; }
+      thead th { color: var(--ink); background: #e8eeea; }
+      tr, li { break-inside: avoid; }
+      .notes { margin-top: 10px; }
+      li + li { margin-top: 3px; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header>
+      <h1>Uyku ürünleri için maliyet ve fiyatlandırma</h1>
+      <p class="summary"><strong>Coil200 + yastık için önerilen liste fiyatı %20 KDV dâhil 5.760 TL.</strong> 100 adetlik üretimde tahmini birim maliyet 1.920 TL. SP‑FT‑180 setine göre fark birim başına 40 TL.</p>
+      <p class="assumptions">30 dakikalık prototip senaryosu. Maliyetler LCSC/Mouser liste fiyatları, 50,4 TL/USD kur ve 200 TL/saat işçilik varsayımına dayanır. Tedarikçi teklifleri, CE uygunluk değerlendirmesi ve tıbbi cihaz testleri hesaba dâhil değildir.</p>
+    </header>
+
+    <div class="table-frame" role="region" aria-labelledby="pricing-caption" tabindex="0">
+      <table>
+        <caption id="pricing-caption">Ürün bazında birim maliyet ve önerilen satış fiyatı</caption>
+        <thead>
+          <tr>
+            <th scope="col">Kalem</th>
+            <th scope="col">CW‑FT‑50 kolye</th>
+            <th scope="col">SP‑FT‑180 + yastık</th>
+            <th scope="col">Coil200N×15H×120R + yastık</th>
+          </tr>
+        </thead>
+        <tbody>
+          <tr><th scope="row">Sürücü ve besleme</th><td>DRV8838 kartı, 300 mAh pil</td><td>ESP32 + IR2104, 12 V adaptör</td><td>ESP32 + IR2104, 12 V adaptör, <code>BOBIN_C200</code></td></tr>
+          <tr><th scope="row">Sürücü, 1 / 100 adet</th><td>Kolye maliyetine dâhil</td><td class="number">1.790 / 920 TL</td><td class="number">1.790 / 920 TL</td></tr>
+          <tr><th scope="row">Bobin ve gövde, 1 / 100 adet</th><td>Kolye maliyetine dâhil</td><td class="number">600 / 520 TL</td><td class="number">730 / 560 TL</td></tr>
+          <tr><th scope="row">Cepli yastık ve 2 m kablo, 1 / 100 adet</th><td>—</td><td class="number">660 / 440 TL</td><td class="number">660 / 440 TL</td></tr>
+          <tr class="total"><th scope="row">Prototip maliyeti, 1 adet</th><td>1.362 TL</td><td>3.050 TL</td><td>3.180 TL</td></tr>
+          <tr class="total"><th scope="row">Seri üretim maliyeti, 100 adette birim</th><td>727 TL</td><td>1.880 TL</td><td>1.920 TL</td></tr>
+          <tr class="total"><th scope="row">Önerilen satış, KDV hariç</th><td>1.500 TL</td><td>5.000 TL</td><td>4.800 TL</td></tr>
+          <tr class="price"><th scope="row">Önerilen satış, %20 KDV dâhil</th><td>1.800 TL</td><td>6.000 TL</td><td>5.760 TL</td></tr>
+          <tr><th scope="row">KDV hariç satış fiyatı / seri birim maliyeti</th><td>2,06×</td><td>2,66×</td><td>2,50×</td></tr>
+          <tr><th scope="row">Bobinden 15 cm’de hesaplanan eksen alanı</th><td>Boyun yerleşimi</td><td>En fazla ≈13 µT, 3 A sınırında</td><td>≈30 µT, 0,13 A tepe akımda</td></tr>
+          <tr><th scope="row">30 dakikalık oturumda tahmini güç</th><td>≈0,22 W, pilden</td><td>≈3,0 W, prizden</td><td>≈1,6 W, prizden</td></tr>
+          <tr><th scope="row">Her gece 30 dk kullanımda tahmini enerji gideri</th><td>≈8 oturum/şarj</td><td>≈1,97 TL/yıl</td><td>≈1,05 TL/yıl</td></tr>
+        </tbody>
+      </table>
+    </div>
+
+    <section class="notes" aria-labelledby="notes-heading">
+      <h2 id="notes-heading">Hesap ve prototip notları</h2>
+      <ul>
+        <li>Kolye ve SP‑FT‑180 için KDV hariç satış fiyatı sırasıyla 1.500 TL ve 5.000 TL olarak sabitlendi. Coil200 için seri birim maliyetinin 2,5 katı kullanıldı. Yıllık enerji gideri 3,6 TL/kWh üzerinden hesaplandı.</li>
+        <li>SP‑FT‑180’in 83 mm yüksekliği yastık içi yerleşimi zorlaştırıyor. Coil200 için <code>BOBIN_C200</code> yapılandırması 50 mΩ akım ölçüm şöntü öngörüyor. DRV8874’lü kartın tahmini 300–400 TL/adet tasarrufu fiyat hesabına dâhil değil. <a href="https://cellular1973-ai.github.io/sp-ft-180/sp_ft_180.html?v=3">SP‑FT‑180 uygulaması ve bobin modelleri</a></li>
+        <li>Kolye firmware’inde 30 dakika, 10’dan 3 Hz’e inen sinüs profili ve toroid merkezinde 350 µT varsayılan hedef tanımlı. Donanım denemesi bekliyor ve kolye uygulamasında Uyku düğmesi henüz yok. Alan değerleri model hesabı. Fiyatlar, güvenlik ve uygunluk çalışmaları sonrası değerlendirilecek satış hedefleri.</li>
+      </ul>
+    </section>
+  </main>
+</body>
+</html>
