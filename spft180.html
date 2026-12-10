@@ -87,6 +87,12 @@ input[type=number], select { font: 16px var(--font); color: var(--ink); backgrou
 .progs { display: grid; gap: 8px; }
 .progs button { text-align: left; display: grid; gap: 2px; font-size: 15px; }
 .progs button small { font-weight: 400; font-size: 12px; color: var(--muted); }
+.seg.two { grid-template-columns: 1fr 1fr; }
+.row label { display: grid; gap: 4px; font-size: 14px; color: var(--ink-2); }
+.phase { display: grid; grid-template-columns: repeat(4, 1fr); gap: 4px; }
+.phase span { font-size: 12px; text-align: center; padding: 6px 2px; border-radius: 8px; background: var(--line); color: var(--ink-2); }
+.phase span.cur { background: var(--copper); color: #fff; font-weight: 600; }
+.phase span.done { opacity: .55; }
 svg text { font-family: var(--font); }
 dialog { border: 1px solid var(--line); border-radius: 14px; background: var(--card); color: var(--ink); max-width: 420px; }
 dialog::backdrop { background: rgba(0,0,0,.45); }
@@ -99,7 +105,7 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
   <header>
     <div class="brand">
       <canvas id="logo" width="168" height="168" aria-hidden="true"></canvas>
-      <h1>SP FT 180<small>Yıldız-Poligon Tam Toroid</small></h1>
+      <h1 id="title">SP FT 180<small>Yıldız-Poligon Tam Toroid</small></h1>
     </div>
     <div class="conn"><span class="dot" id="dot"></span><span id="connTxt">Bağlı değil</span></div>
   </header>
@@ -110,6 +116,11 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
         <button class="primary" id="btnConnect">Cihaza bağlan</button>
         <button id="btnDemo">Demo</button>
       </div>
+      <div class="seg two" role="group" aria-label="Bobin" id="coilSeg">
+        <button data-coil="SPFT180" aria-pressed="true">SP-FT-180 toroid</button>
+        <button data-coil="YB480" aria-pressed="false">YB-480 yastık</button>
+      </div>
+      <p class="hint">Bağlanınca bobin cihazın adından seçilir; Demo seçili bobinle çalışır.</p>
       <div class="msg warn" id="support" hidden></div>
     </section>
 
@@ -118,16 +129,16 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
         <svg viewBox="0 0 150 120" role="img" aria-labelledby="figT" id="fig">
           <title id="figT">Bobin kesiti ve alan biçimi</title>
           <g id="lines" fill="none" stroke="var(--copper)" stroke-width="1.6" opacity=".85"></g>
-          <ellipse cx="38" cy="60" rx="24" ry="34" fill="var(--card)" stroke="var(--ink-2)" stroke-width="2"/>
-          <ellipse cx="112" cy="60" rx="24" ry="34" fill="var(--card)" stroke="var(--ink-2)" stroke-width="2"/>
+          <ellipse id="eL" cx="38" cy="60" rx="24" ry="34" fill="var(--card)" stroke="var(--ink-2)" stroke-width="2"/>
+          <ellipse id="eR" cx="112" cy="60" rx="24" ry="34" fill="var(--card)" stroke="var(--ink-2)" stroke-width="2"/>
           <g id="tube" fill="none" stroke="var(--wireB)" stroke-width="2"></g>
           <text x="38" y="64" text-anchor="middle" font-size="11" fill="var(--ink-2)" id="symL">·</text>
           <text x="112" y="64" text-anchor="middle" font-size="11" fill="var(--ink-2)" id="symR">·</text>
         </svg>
         <div>
-          <div class="sub">Dış alan, bobin merkezinde (tepe)</div>
+          <div class="sub" id="gL1">Dış alan, bobin merkezinde (tepe)</div>
           <div class="big" id="bBig">0<small>µT</small></div>
-          <div class="sub" style="margin-top:8px">Kapalı alan, tüp içinde</div>
+          <div class="sub" style="margin-top:8px" id="gL2">Kapalı alan, tüp içinde</div>
           <div class="big2" id="bTube">0<small>µT</small></div>
         </div>
       </div>
@@ -151,6 +162,28 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
   </div>
 
   <div class="col">
+    <section class="card" aria-label="Uyku">
+      <div class="label"><h2>Uyku</h2><b id="uykuTxt">30 µT · 30 dk · 10 → 3 Hz</b></div>
+      <p class="hint">Sinüs. 1 dk yumuşak açılış, frekans yavaşça iner, sonda sabit kalır, 1 dk yumuşak kapanış ve kendiliğinden durur.</p>
+      <label class="label" for="uB"><span id="uBLbl">Alan hedefi, bobin merkezinde</span><b id="uBTxt">30 µT</b></label>
+      <input type="range" id="uB" min="5" max="100" step="5" value="30">
+      <div class="seg" role="group" aria-label="Uyku süresi" id="uMin">
+        <button data-min="20" aria-pressed="false">20 dk</button>
+        <button data-min="30" aria-pressed="true">30 dk</button>
+        <button data-min="45" aria-pressed="false">45 dk</button>
+        <button data-min="60" aria-pressed="false">60 dk</button>
+      </div>
+      <div class="row">
+        <label>Başlangıç<select id="uF1"><option value="12">12 Hz</option><option value="10" selected>10 Hz</option><option value="8">8 Hz</option></select></label>
+        <label>Bitiş<select id="uF2"><option value="4">4 Hz</option><option value="3" selected>3 Hz</option><option value="2">2 Hz</option></select></label>
+      </div>
+      <button class="primary" id="btnUyku" disabled>Uyku programını başlat</button>
+      <div id="uDurum" hidden>
+        <div class="phase" aria-label="Uyku aşaması"><span>Açılış</span><span>Kayma</span><span>Sabit</span><span>Kapanış</span></div>
+        <p class="hint" id="uDurumTxt" style="margin-top:6px"></p>
+      </div>
+    </section>
+
     <section class="card" aria-label="Sinyal">
       <div class="label"><h2>Sinyal</h2><b id="modeTxt">100 Hz sinüs</b></div>
       <div class="seg three" role="group" aria-label="Dalga biçimi" id="modeSeg">
@@ -197,7 +230,7 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
     </section>
   </div>
 
-  <p class="note wide">Alan değerleri Biot-Savart hesabından (1 mm Cu, 10,6 m tel, 37 poloidal / 15 toroidal tur): merkezde 136 µT/A, eksende 5 cm yukarıda 77 µT/A, tüp içinde ≈ 143 µT/A. Bobin 0,23 Ω / 42 µH; sürücü 12 V ile akımı PWM üzerinden sınırlar. Ölçümle doğrulanmadı. Tıbbi cihaz değildir.</p>
+  <p class="note wide" id="note">Alan değerleri Biot-Savart hesabından (1 mm Cu, 10,6 m tel, 37 poloidal / 15 toroidal tur): merkezde 136 µT/A, eksende 5 cm yukarıda 77 µT/A, tüp içinde ≈ 143 µT/A. Bobin 0,23 Ω / 42 µH; sürücü 12 V ile akımı PWM üzerinden sınırlar. Ölçümle doğrulanmadı. Tıbbi cihaz değildir.</p>
 </main>
 
 <dialog id="warnDlg">
@@ -205,7 +238,7 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
   <ul>
     <li>Kalp pili, defibrilatör veya başka bir aktif implantınız varsa kullanmayın.</li>
     <li>Bobin merkezinde alan 0,4 mT mertebesine ulaşır.</li>
-    <li>Bobini yalnız SP-FT-180 sürücü kutusuna bağlayın; banana soketlere doğrudan adaptör bağlamayın.</li>
+    <li>Bobini yalnız kendi sürücü kutusuna bağlayın; bobine doğrudan adaptör bağlamayın.</li>
     <li>Bu cihaz herhangi bir hastalığın tanı veya tedavisi için tasarlanmamıştır.</li>
   </ul>
   <button class="primary" id="warnOk" style="width:100%">Anladım</button>
@@ -216,7 +249,27 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
 const SVC = "7a1c0201-5b4e-4f6a-9c1d-2e3f4a5b6c7d";
 const CMD = "7a1c0202-5b4e-4f6a-9c1d-2e3f4a5b6c7d";
 const STA = "7a1c0203-5b4e-4f6a-9c1d-2e3f4a5b6c7d";
-const UT_MID = 136.3, UT_TUBE = 143.4, I_MAX = 3000, T_RISE = 1e-4, R_TOP = 0.31, L_TOP = 89e-6;
+const T_RISE = 1e-4;
+// bobin.h ile ayni degerler; ut1/ut2: 1 A'de gosterilen iki nokta (uT), imax mA
+const COILS = {
+  SPFT180: { ad: "SP FT 180", alt: "Yıldız-Poligon Tam Toroid", ut1: 136.3, ut2: 143.4, imax: 3000, amp: [100, 3000, 100, 1500],
+    l1: "Dış alan, bobin merkezinde (tepe)", l2: "Kapalı alan, tüp içinde", ub: "Alan hedefi, bobin merkezinde",
+    R: 0.31, L: 89e-6, yb: false,
+    note: "Alan değerleri Biot-Savart hesabından (1 mm Cu, 10,6 m tel, 37 poloidal / 15 toroidal tur): merkezde 136 µT/A, eksende 5 cm yukarıda 77 µT/A, tüp içinde ≈ 143 µT/A. Bobin 0,23 Ω / 42 µH; sürücü 12 V ile akımı PWM üzerinden sınırlar. Ölçümle doğrulanmadı. Tıbbi cihaz değildir." },
+  YB480: { ad: "YB 480", alt: "Yastık bobini", ut1: 221.9, ut2: 428.7, imax: 500, amp: [10, 500, 5, 135],
+    l1: "Beyin merkezinde (bobinden 15 cm, tepe)", l2: "Ensede (bobinden 6 cm)", ub: "Alan hedefi, beyin merkezinde",
+    R: 15.32, L: 16.52e-3, yb: true,
+    note: "Alan değerleri Biot-Savart hesabından (480 × 320 mm stadyum spiral, 144 tur Ø0,5 mm Cu, 173 m): bobin ekseninde 15 cm yukarıda 222 µT/A, 6 cm'de 429 µT/A; baş 12 cm yana kayınca ≈ %7 düşer. Bobin 15,2 Ω / 16,5 mH; 30 µT için ≈ 135 mA, 0,14 W. Ölçümle doğrulanmadı. Tıbbi cihaz değildir." },
+};
+let C = COILS.SPFT180;
+// uyku.h ile ayni profil: 60 s acilis, kalanin %65'i ustel kayma, %35 sabit, 60 s kapanis; genlik en az %10
+function uykuProfil(b, dk, f1, f2) {
+  const g = 60, kalan = Math.round(dk * 60) - 2 * g, kayma = Math.round(kalan * 0.65);
+  return { b, dk, f1, f2, g, kayma, sabit: kalan - kayma, top: 2 * g + kalan };
+}
+const uykuF = (p, t) => t <= p.g ? p.f1 : t >= p.g + p.kayma ? p.f2 : p.f1 * Math.pow(p.f2 / p.f1, (t - p.g) / p.kayma);
+const uykuA = (p, t) => Math.min(1, Math.max(0.1, t < p.g ? t / p.g : t > p.top - p.g ? (p.top - t) / p.g : 1));
+const uykuFaz = (p, t) => t < p.g ? 0 : t < p.g + p.kayma ? 1 : t < p.top - p.g ? 2 : 3;
 // frekans kaydirici: 0..100 -> 1..200 Hz (logaritmik), sik kullanilanlara yapisir
 const SNAP = [1, 2, 3, 5, 7.83, 10, 12, 15, 20, 25, 30, 40, 50, 60, 75, 100, 120, 150, 200];
 const sliderToF = (v) => { const f = Math.pow(200, v / 100); return SNAP.reduce((a, b) => Math.abs(Math.log(b / f)) < Math.abs(Math.log(a / f)) ? b : a); };
@@ -230,6 +283,8 @@ const PROGS = [
 const $ = (id) => document.getElementById(id);
 const st = { mode: "sinus", f: 100, duty: 25, minutes: 20, steps: [], curStep: 0 };
 let cmdCh = null, staCh = null, demo = null, pollTimer = null, ledTouched = 0, uiTouched = 0;
+let uyku = null;   // son baslatilan uyku profili (durum satirinda yalniz uyku=acik/kapali var)
+try { uyku = JSON.parse(localStorage.getItem("spft_uyku") || "null"); } catch {}
 
 // ---- PWA
 if ("serviceWorker" in navigator && location.protocol !== "file:") navigator.serviceWorker.register("sw.js").catch(() => {});
@@ -244,6 +299,18 @@ if (!navigator.bluetooth) {
 // ---- kesit cizimi: tek tel hem dipol (toroidal adim, delikten gecen cizgiler) hem tup ici halka (poloidal turlar) uretir
 function drawFig(on) {
   const L = $("lines"); L.innerHTML = "";
+  if (C.yb) {                                  // duz yastik bobini: kesitte iki sargi bandi, alan yukari kemerlenir
+    for (const e of [$("eL"), $("eR")]) { e.setAttribute("cy", 104); e.setAttribute("rx", 18); e.setAttribute("ry", 5); }
+    for (let i = 1; i <= 3; i++) {
+      const w = 18 + i * 14, h = 28 + i * 24;
+      L.insertAdjacentHTML("beforeend", `<path d="M${38 - w / 2.4} 104 C ${38 - w} ${104 - h}, ${112 + w} ${104 - h}, ${112 + w / 2.4} 104"/>`);
+    }
+    L.insertAdjacentHTML("beforeend", `<path d="M75 104 V8"/>`);
+    L.style.opacity = on ? 0.92 : 0.55;
+    $("tube").innerHTML = ""; $("symL").textContent = ""; $("symR").textContent = "";
+    return;
+  }
+  for (const e of [$("eL"), $("eR")]) { e.setAttribute("cy", 60); e.setAttribute("rx", 24); e.setAttribute("ry", 34); }
   for (let i = 1; i <= 3; i++) {
     const w = 10 + i * 22, h = 50 + i * 4;
     L.insertAdjacentHTML("beforeend", `<path d="M75 ${60 - h} C ${75 + w} ${60 - h}, ${75 + w} ${60 + h}, 75 ${60 + h} M75 ${60 - h} C ${75 - w} ${60 - h}, ${75 - w} ${60 + h}, 75 ${60 + h}"/>`);
@@ -265,20 +332,21 @@ function parseStatus(t) {
     on: t.startsWith("ACIK"), mode: m === "sinus" ? "sinus" : pw && f < 10 ? "schumann" : "darbe", f,
     duty: +(g(/mod=darbe\/(\d+)(?!us)\b/) || st.duty), ph: +g(/faz=(-?[\d.]+)/),
     iset: +g(/I_set=([\d.]+)mA/), ia: +g(/ I=(-?[\d.]+)mA/), va: +g(/ V=(-?[\d.]+)mV/), vin: +g(/Vin=([\d.]+)V/), left: +g(/kalan=(\d+)s/),
-    step: prog ? +prog : 0, fault: (g(/hata=(.*)$/) || "yok").trim(), led: { acik: true, kapali: false }[g(/led=(acik|kapali)/)],
+    step: prog ? +prog : 0, uyku: g(/uyku=(acik|kapali)/) === "acik", fault: (g(/hata=(.*)$/) || "yok").trim(), led: { acik: true, kapali: false }[g(/led=(acik|kapali)/)],
   };
 }
 
 function render(s) {
-  const ia = s.on ? Math.max(0, s.ia) / 1000 : 0, bm = UT_MID * ia, bt = UT_TUBE * ia;
+  const ia = s.on ? Math.max(0, s.ia) / 1000 : 0, bm = C.ut1 * ia, bt = C.ut2 * ia;
   $("bBig").innerHTML = `${Math.round(bm)}<small>µT</small>`;
   $("bTube").innerHTML = `≈ ${Math.round(bt)}<small>µT</small>`;
+  renderUyku(s);
   $("sIA").textContent = s.on ? `${Math.round(s.ia)} mA` : "—";
   $("sV").textContent = s.on ? `${Math.round(s.va)} mV` : "—";
   $("sPh").textContent = s.on && s.mode === "sinus" ? `${Math.round(s.ph)}°` : "—";
   $("sVin").textContent = isFinite(s.vin) && s.vin > 0 ? `${s.vin.toFixed(2)} V` : "—";
   const dbdt = s.mode === "sinus" ? 2 * Math.PI * s.f * bm * 1e-6 : bm * 1e-6 / T_RISE;
-  $("sDb").textContent = s.on ? `${dbdt.toFixed(2)} T/s` : "—";
+  $("sDb").textContent = !s.on ? "—" : dbdt < 0.1 ? `${(dbdt * 1000).toFixed(1)} mT/s` : `${dbdt.toFixed(2)} T/s`;
   $("sT").textContent = s.on ? `${Math.floor(s.left / 60)}:${String(s.left % 60).padStart(2, "0")}` : "—";
   if (Date.now() - uiTouched > 3000) {        // dokunustan hemen sonra gelen eski deger arayuzu geri cevirmesin
     Object.assign(st, { mode: s.mode, f: s.f });
@@ -294,6 +362,41 @@ function render(s) {
   $("btnOn").disabled = s.on; $("btnOff").disabled = !s.on;
 }
 
+function renderUyku(s) {
+  const act = s.on && s.uyku && uyku;
+  $("uDurum").hidden = !act;
+  $("btnUyku").textContent = act ? "Uyku programını yeniden başlat" : "Uyku programını başlat";
+  if (!act) return;
+  const t = Math.max(0, uyku.top + 5 - s.left), k = uykuFaz(uyku, t);
+  [...$("uDurum").querySelectorAll(".phase span")].forEach((e, i) => { e.className = i === k ? "cur" : i < k ? "done" : ""; });
+  const kalan = Math.max(0, Math.round(uyku.top - t));
+  $("uDurumTxt").textContent = `${fmtHz(+s.f.toFixed(2))} · şiddet %${Math.round(100 * uykuA(uyku, t))} · bitişe ${Math.floor(kalan / 60)}:${String(kalan % 60).padStart(2, "0")}`;
+}
+
+function uykuSettings() {
+  const dk = +$("uMin").querySelector("[aria-pressed=true]").dataset.min;
+  return uykuProfil(+$("uB").value, dk, +$("uF1").value, +$("uF2").value);
+}
+function syncUyku() {
+  const p = uykuSettings();
+  $("uBTxt").textContent = `${p.b} µT`;
+  $("uykuTxt").textContent = `${p.b} µT · ${p.dk} dk · ${fmtHz(p.f1)} → ${fmtHz(p.f2)}`;
+  $("uBLbl").textContent = C.ub;
+}
+
+function setCoil(name) {
+  C = COILS[name] || COILS.SPFT180;
+  const key = C === COILS.YB480 ? "YB480" : "SPFT180";
+  for (const b of $("coilSeg").children) b.setAttribute("aria-pressed", b.dataset.coil === key);
+  $("title").innerHTML = `${C.ad}<small>${C.alt}</small>`;
+  document.title = C.ad.replace(/ /g, "-");
+  $("gL1").textContent = C.l1; $("gL2").textContent = C.l2; $("note").textContent = C.note;
+  const [mn, mx, stp, v] = C.amp, a = $("amp");
+  a.min = mn; a.max = mx; a.step = stp; a.value = v;
+  $("uB").max = Math.min(100, Math.floor(C.ut1 * C.imax / 1000 / 5) * 5);
+  syncUI(); syncUyku(); drawFig(false);
+}
+
 function syncUI() {
   for (const b of $("modeSeg").children) b.setAttribute("aria-pressed", b.dataset.mode === st.mode);
   $("freqBox").hidden = st.mode === "schumann";
@@ -307,7 +410,8 @@ function syncUI() {
 
 function setConn(on, txt) {
   $("dot").classList.toggle("on", on); $("connTxt").textContent = txt;
-  $("btnOn").disabled = !on; $("btnOff").disabled = !on;
+  $("btnOn").disabled = !on; $("btnOff").disabled = !on; $("btnUyku").disabled = !on;
+  for (const b of $("coilSeg").children) b.disabled = on;
 }
 
 // ---- gercek cihaz (BLE)
@@ -326,13 +430,14 @@ async function pushAll() {
 }
 $("btnConnect").onclick = async () => {
   try {
-    const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "SPFT180" }], optionalServices: [SVC] });
+    const dev = await navigator.bluetooth.requestDevice({ filters: [{ name: "SPFT180" }, { name: "YB480" }], optionalServices: [SVC] });
     dev.addEventListener("gattserverdisconnected", () => { setConn(false, "Bağlantı koptu"); clearInterval(pollTimer); cmdCh = staCh = null; });
     const svc = await (await dev.gatt.connect()).getPrimaryService(SVC);
     cmdCh = await svc.getCharacteristic(CMD);
     staCh = await svc.getCharacteristic(STA);
     await staCh.startNotifications().catch(() => {});   // bildirim kisa gelebilir; her bildirimde tam degeri okuyoruz
     staCh.addEventListener("characteristicvaluechanged", readStatus);
+    setCoil(dev.name);
     setConn(true, dev.name || "Bağlı");
     await pushAll();
     clearInterval(pollTimer); pollTimer = setInterval(readStatus, 1500); readStatus();
@@ -351,11 +456,18 @@ $("btnDemo").onclick = () => {
       if (p[1].startsWith("d")) s.duty = +p[1].slice(1); this.stepEnd = Date.now() + p[2] * 60000; },
     cmd(c) {
       const s = this.s, [k, v] = [c.split(" ")[0], c.slice(c.indexOf(" ") + 1)];
-      if (c === "on") { s.on = true; s.fault = "yok"; s.step = this.prog.length ? 1 : 0;
+      if (k === "uyku") {
+        const a = (c === "uyku" ? "" : v).split(/\s+/).filter(Boolean).map(Number);
+        this.uyku = uykuProfil(a[0] || 30, a[1] || 30, a[2] || 10, a[3] || 3);
+        this.t0 = Date.now(); s.on = true; s.uyku = true; s.fault = "yok"; s.step = 0; s.mode = "sinus";
+        this.end = this.t0 + (this.uyku.top + 5) * 1000;
+        return;
+      }
+      if (c === "on") { s.on = true; s.uyku = false; s.fault = "yok"; s.step = this.prog.length ? 1 : 0;
         if (this.prog.length) this.apply(this.prog[0]);
         this.end = Date.now() + (this.prog.length ? this.prog.reduce((a, p) => a + p[2], 0) : this.ses) * 60000; }
       else if (c === "off") s.on = false;
-      else if (k === "a") s.iset = Math.min(I_MAX, +v);
+      else if (k === "a") s.iset = Math.min(C.imax, +v);
       else if (k === "t") this.ses = +v;
       else if (k === "f") s.f = +v;
       else if (k === "m") s.mode = v === "sinus" ? "sinus" : "darbe";
@@ -367,11 +479,17 @@ $("btnDemo").onclick = () => {
     tick() {
       const s = this.s, now = Date.now();
       if (s.on && s.step && now >= this.stepEnd && s.step < this.prog.length) this.apply(this.prog[s.step++]);
+      if (s.on && s.uyku) {
+        const t = (now - this.t0) / 1000;
+        if (t >= this.uyku.top) s.on = false;
+        else { s.f = +uykuF(this.uyku, t).toFixed(2); s.iset = Math.min(C.imax, this.uyku.b / C.ut1 * uykuA(this.uyku, t) * 1000); }
+      }
       if (s.on && now >= this.end) s.on = false;
+      if (!s.on) s.uyku = false;
       const n = () => s.iset * (0.99 + Math.random() * 0.02);
       s.ia = s.on ? n() : 0;
-      const z = Math.hypot(R_TOP, 2 * Math.PI * s.f * L_TOP);   // sinus: V = I |Z|, akim gerilimden geri
-      s.va = s.ia * (s.mode === "sinus" ? z : R_TOP); s.ph = -Math.atan2(2 * Math.PI * s.f * L_TOP, R_TOP) * 57.3;
+      const z = Math.hypot(C.R, 2 * Math.PI * s.f * C.L);   // sinus: V = I |Z|, akim gerilimden geri
+      s.va = s.ia * (s.mode === "sinus" ? z : C.R); s.ph = -Math.atan2(2 * Math.PI * s.f * C.L, C.R) * 57.3;
       s.left = s.on ? Math.round((this.end - now) / 1000) : 0;
       if (!s.on) s.step = 0;
       render(s);
@@ -400,6 +518,18 @@ for (const b of $("minSeg").children) b.onclick = () => {
   st.minutes = +b.dataset.min; renderSteps(); send(`t ${st.minutes}`);
 };
 $("btnOn").onclick = async () => { await pushAll(); await send("on"); readStatus(); };
+for (const b of $("coilSeg").children) b.onclick = () => setCoil(b.dataset.coil);
+for (const b of $("uMin").children) b.onclick = () => {
+  for (const x of $("uMin").children) x.setAttribute("aria-pressed", x === b);
+  syncUyku();
+};
+$("uB").oninput = syncUyku; $("uF1").onchange = syncUyku; $("uF2").onchange = syncUyku;
+$("btnUyku").onclick = async () => {
+  uyku = uykuSettings();
+  try { localStorage.setItem("spft_uyku", JSON.stringify(uyku)); } catch {}
+  await send(`uyku ${uyku.b} ${uyku.dk} ${uyku.f1} ${uyku.f2}`);
+  readStatus();
+};
 $("btnOff").onclick = async () => { await send("off"); readStatus(); };
 try { $("ledSw").checked = localStorage.getItem("spft_led") !== "0"; } catch {}
 $("ledSw").onchange = () => {
@@ -496,7 +626,7 @@ const logo = (() => {
   return me;
 })();
 
-syncUI(); renderSteps();
+setCoil("SPFT180"); renderSteps();
 </script>
 </body>
 </html>

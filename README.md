@@ -23,14 +23,29 @@ Değerler Biot-Savart / Neumann hesabındandır; ölçümle doğrulanmadı.
 
 ## Uygulama (`sp_ft_180.html`)
 
-- Bluetooth bağlantısı (cihaz adı `SPFT180`), Demo modu (cihazsız deneme)
+- Bluetooth bağlantısı (cihaz adı `SPFT180` veya `YB480`; bobin cihaz adından seçilir), Demo modu (cihazsız deneme, bobin elle seçilir)
+- Uyku programı: sinüs, 1 dk yumuşak açılış → frekans f1'den f2'ye üstel iner → sabit → 1 dk yumuşak kapanış, kendiliğinden durur (varsayılan 30 µT, 30 dk, 10 → 3 Hz); aşama göstergesi
 - Sinyal: sinüs, darbe (%10–50 doluluk), 7,83 Hz dar darbe; frekans 0,5–200 Hz
-- Şiddet: 100–3000 mA tepe
+- Şiddet: 100–3000 mA tepe (YB-480: 10–500 mA)
 - Oturum: 10 / 20 / 30 / 60 dk veya en fazla 12 adımlı program (hazır programlar + kendi adımlarınız)
 - Durum: bobin akımı, köprü gerilimi, besleme gerilimi, akım fazı, kalan süre, tahmini merkez ve tüp içi alan, dB/dt
 - Telefona kurulabilir (PWA), çevrimdışı açılır
 
 Web Bluetooth: Android'de Chrome, iPhone'da Bluefy tarayıcısı; sayfa HTTPS üzerinden açılmalıdır.
+
+## YB-480 yastık bobini (aynı sürücü kutusu)
+
+Uyku için yastığın altına konan tek, düz bobin.
+
+| | Değer |
+|---|---|
+| Biçim | 480 × 320 mm stadyum (uçlar R160) spiral, 40 mm sargı bandı |
+| Sargı | 2 kat × 72 = 144 tur, Ø0,5 mm emaye bakır, 173 m, ≈ 300 g |
+| Elektrik | 15,2 Ω · 16,5 mH (τ 1,1 ms) |
+| Beyin merkezinde (bobinden 15 cm) | 222 µT/A; baş 12 cm yana kayınca ≈ %7 düşer |
+| 30 µT için | ≈ 135 mA, 2 V, 0,14 W |
+
+Bu bobinle kartta akım ölçme direnci (R5) 50 mΩ olmalıdır. Değerler Biot-Savart hesabındandır; ölçümle doğrulanmadı.
 
 ## Sürücü kutusu
 
@@ -45,17 +60,23 @@ Kart 115 × 50 mm, 2 katman. Kutu 121 × 61 × 32 mm (3B baskı); kaide 124 × 9
 
 ## Firmware (`firmware/spft180_surucu/`)
 
-ESP32 DevKitC, Arduino-ESP32 core 3.x. Taslaktır, donanımda henüz denenmedi.
+ESP32 DevKitC, Arduino-ESP32 core 3.x. Taslaktır, donanımda henüz denenmedi. Bobin `bobin.h` içinde seçilir.
 
 ```bash
+# SP-FT-180
 arduino-cli compile -b "esp32:esp32:esp32:PartitionScheme=huge_app" --upload -p COMx firmware/spft180_surucu
+# YB-480 yastık bobini (Bluetooth adı YB480)
+arduino-cli compile -b "esp32:esp32:esp32:PartitionScheme=huge_app" --build-property "compiler.cpp.extra_flags=-DBOBIN_YB480" --upload -p COMx firmware/spft180_surucu
 ```
+
+Uyku profili hesabının masaüstü testi: `g++ -std=c++17 firmware/spft180_surucu/test/uyku_test.cpp -o uyku_test && ./uyku_test`
 
 Komutlar (seri port 115200 ve Bluetooth aynı):
 
 ```
 on | off | a <mA> | t <dakika> | f <Hz> | m sinus | m darbe | d <yüzde> | w <us>
 schumann | led on|off | s | cal
+uyku [B_µT] [dk] [f1_Hz] [f2_Hz]   örnek: uyku 30 30 10 3
 p <f>/<s|dNN|wNNN>/<dk>,...     örnek: p 7.83/w500/5,10/s/10,100/d25/5
 ```
 

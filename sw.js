@@ -1,5 +1,5 @@
 // SP-FT-180 - cevrimdisi onbellek. Uygulama tek dosya; surum degisince CACHE adini artirin.
-const CACHE = "sp-ft-180-v1";
+const CACHE = "sp-ft-180-v2";
 const FILES = [
   "./sp_ft_180.html",
   "./index.html",

@@ -17,7 +17,9 @@
   Komutlar (Seri 115200 ve BLE ayni):
     on | off | a <mA> | t <dakika> | f <Hz> | m sinus | m darbe | d <yuzde> | w <us> (0: doluluk kullan)
     schumann | p <f>/<s|dNN|wNNN>/<dk>,... | p (programi sil) | led on | led off | s (durum) | cal
+    uyku [B_uT] [dk] [f1] [f2]  (uyku.h: yumusak acilis, f1 -> f2 kayma, sabit, yumusak kapanis; sinus)
     ornek program: p 7.83/w500/5,10/s/10,100/d25/5
+  Bobin secimi bobin.h'de: varsayilan SP-FT-180, -DBOBIN_YB480 ile YB-480 yastik bobini (BLE adi da degisir).
 */
 #include <Arduino.h>
 #include <math.h>
@@ -26,6 +28,7 @@
 #include <BLE2902.h>
 #include "durum_led.h"
 #include "kopru.h"
+#include "uyku.h"
 
 // ---------------- pinler (DevKitC; 0, 2, 5, 12, 15 acilis pinleri, 6-11 flash - PWM/SD icin kullanma) ----------------
 constexpr int PIN_SD  = 27;   // iki IR2104'un SD girisi (aktif yuksek = calis), 10k pull-down: acilista kopru kapali
@@ -39,13 +42,10 @@ constexpr int      ADC_EVERY = 4;               // sinusta her 4 adimda bir akim
 constexpr float    F_MIN = 0.5f, F_MAX = 200.0f;
 
 // ---------------- sinirlar / ayar ----------------
-constexpr float I_SET_MAX = 3.0f;     // A tepe (merkezde ~410 uT)
 constexpr float VIN_MIN = 10.0f, VIN_MAX = 15.0f, VIN_DIV = (100.0f + 22.0f) / 22.0f;
-constexpr float R_INIT  = 0.31f;      // Ohm: bobin 0.233 + sok ~0.05 + kopru/sont (ilk tahmin)
-constexpr float L_TOP   = 47e-6f + 42.3e-6f;   // seri sok (L1) + bobin
+constexpr float L_TOP   = 47e-6f + BOBIN_L;     // seri sok (L1) + bobin (I_SET_MAX, R_INIT, UT_PER_A: bobin.h)
 constexpr float T_RISE  = TICK_US * 1e-6f;     // darbe kenari: 1 adim = 0.1 ms
 constexpr int   DUTY_MIN = 10, DUTY_MAX = 50, N_ON_MIN = 4;
-constexpr float UT_PER_A = 136.3f;             // bobin merkezi, 1 A
 constexpr int   N_PROG = 12;
 
 enum Fault : uint8_t { F_NONE, F_OC, F_VIN_LOW, F_VIN_HIGH, F_OPEN };
@@ -65,7 +65,7 @@ static volatile uint32_t g_session_s = 20 * 60;
 static volatile Fault g_fault = F_NONE;
 // calisan ayar (startOutput'ta kopyalanir; surucu gorevi yalniz bunlari okur)
 static Mode  r_mode = M_SINUS;
-static uint32_t r_step = 0;                   // faz adimi (2^32 = bir periyot)
+static volatile uint32_t r_step = 0;                   // faz adimi (2^32 = bir periyot)
 static int   r_n_on = 25;
 static volatile bool g_reset = false;
 static float g_vin = 12.0f, g_phase_deg = 0;
@@ -136,8 +136,12 @@ void IRAM_ATTR onTick() {
 }
 
 // darbe gerilimi: k = 0 yukselen kenar, 1..n-2 tepe, n-1 dusen kenar, sonrasi 0
+static inline float edgeV() {                 // kenar gerilimi; buyuk L'de (YB-480) beslemeyi asmasin
+  return fminf(L_TOP * g_iset / T_RISE, 0.4f * D_MAX * g_vin);
+}
+
 static inline float pulseV(int k, int n, float ampV) {
-  float vl = L_TOP * g_iset / T_RISE;
+  float vl = edgeV();
   if (k == 0)     return  vl + 0.5f * ampV;
   if (k < n - 1)  return ampV;
   if (k == n - 1) return -vl + 0.5f * ampV;
@@ -145,7 +149,7 @@ static inline float pulseV(int k, int n, float ampV) {
 }
 
 static void periodDone(float im) {
-  float vmax = D_MAX * g_vin - (r_mode == M_DARBE ? L_TOP * g_iset / T_RISE : 0.0f);
+  float vmax = D_MAX * g_vin - (r_mode == M_DARBE ? edgeV() : 0.0f);
   if (K.update(im, g_iset, vmax)) trip(F_OPEN);
 }
 
@@ -237,9 +241,48 @@ static void programTick() {                    // 1 s'de bir: adim suresi doldu 
   restartIfRunning("");
 }
 
+// ---------------- uyku profili ----------------
+static String statusText();
+static UykuProfil g_uyku;
+static bool g_uyku_on = false;
+static uint32_t g_uyku_t0 = 0;
+
+static void setFreqLive(float f) {             // sinusta faz kesintisiz frekans degisimi (yeniden baslatmadan)
+  g_freq = fminf(fmaxf(f, F_MIN), F_MAX);
+  r_step = (uint32_t)((double)g_freq * TICK_US * 1e-6 * 4294967296.0);
+}
+
+static void uykuTick() {                       // 1 s'de bir
+  if (!g_uyku_on) return;
+  if (!g_run) { g_uyku_on = false; return; }   // off, hata veya oturum sonu
+  float t = (millis() - g_uyku_t0) / 1000.0f;
+  if (g_uyku.bitti(t)) { trip(F_NONE); g_uyku_on = false; return; }
+  setFreqLive(g_uyku.frekans(t));
+  g_iset = fminf(g_uyku.b_uT / UT_PER_A * g_uyku.genlik(t), I_SET_MAX);
+}
+
+static String uykuBaslat(const String &arg) {
+  if (!g_uyku.ayarla(arg.c_str(), UT_PER_A * I_SET_MAX, UYKU_B_UT_VARS))
+    return "uyku hatasi: uyku [B 1.." + String(UT_PER_A * I_SET_MAX, 0) + "uT] [dk 5..120] [f1] [f2 0.5..40Hz]";
+  if (g_run) trip(F_NONE);
+  g_fault = F_NONE;
+  g_pstep = -1;                                // calisan program durur (program silinmez)
+  g_mode = M_SINUS;
+  g_freq = g_uyku.f1;
+  g_iset = g_uyku.b_uT / UT_PER_A * g_uyku.genlik(0);
+  g_session_s = g_uyku.toplam() + 5;           // asil bitis uykuTick'te; bu yedek sinir
+  startOutput();
+  g_run_started_ms = g_uyku_t0 = millis();
+  g_uyku_on = g_run;
+  if (!g_run) return statusText();
+  return "uyku: " + String(g_uyku.b_uT, 0) + "uT " + String(g_uyku.f1, 1) + "->" + String(g_uyku.f2, 1) + "Hz " +
+         String(g_uyku.toplam() / 60.0f, 1) + "dk (acilis " + String(g_uyku.gecis_s) + "s, kayma " +
+         String(g_uyku.kayma_s / 60.0f, 1) + "dk, sabit " + String(g_uyku.sabit_s / 60.0f, 1) + "dk)";
+}
+
 // ---------------- komutlar (Seri + BLE) ----------------
 static String statusText() {
-  char b[300], mod[20], prog[16];
+  char b[340], mod[20], prog[16];
   if (g_mode == M_SINUS) strcpy(mod, "sinus");
   else if (g_pw_us)      snprintf(mod, sizeof mod, "darbe/%luus", (unsigned long)g_pw_us);
   else                   snprintf(mod, sizeof mod, "darbe/%d", g_duty_pct);
@@ -248,11 +291,11 @@ static String statusText() {
   uint32_t ses = g_session_s;
   snprintf(b, sizeof b,
            "%s mod=%s f=%.2fHz I_set=%.0fmA I=%.0fmA V=%.0fmV faz=%.0f Vin=%.2fV Bm~%.0fuT kalan=%lus prog=%s "
-           "led=%s hata=%s",
+           "led=%s uyku=%s hata=%s",
            g_run ? "ACIK" : "KAPALI", mod, (float)g_freq, g_iset * 1000, K.imeas * 1000, K.ampV * 1000,
            g_phase_deg, g_vin, g_run ? UT_PER_A * K.imeas : 0.0f,
            g_run ? (unsigned long)(ses - min(ses, (uint32_t)((millis() - g_run_started_ms) / 1000))) : 0UL,
-           prog, g_led_en ? "acik" : "kapali", FAULT_TXT[g_fault]);
+           prog, g_led_en ? "acik" : "kapali", g_uyku_on ? "acik" : "kapali", FAULT_TXT[g_fault]);
   return String(b);
 }
 
@@ -260,6 +303,7 @@ static String handleCommand(String c) {
   c.trim();
   if (c == "on") {
     g_fault = F_NONE;
+    g_uyku_on = false;
     if (g_nprog > 0) {
       uint32_t tot = 0;
       for (int k = 0; k < g_nprog; k++) tot += g_prog[k].sn;
@@ -271,7 +315,8 @@ static String handleCommand(String c) {
     g_run_started_ms = millis();
     return statusText();
   }
-  if (c == "off") { trip(F_NONE); g_pstep = -1; return statusText(); }
+  if (c == "off") { trip(F_NONE); g_pstep = -1; g_uyku_on = false; return statusText(); }
+  if (c == "uyku" || c.startsWith("uyku ")) return uykuBaslat(c.length() > 5 ? c.substring(5) : String(""));
   if (c == "s")   return statusText();
   if (c == "cal") {
     bool was = g_run; trip(F_NONE); delay(5);
@@ -314,7 +359,7 @@ static String handleCommand(String c) {
   }
   if (c == "led on" || c == "led off") { g_led_en = c == "led on"; return g_led_en ? "led=acik" : "led=kapali"; }
   return "komutlar: on | off | a <mA> | t <dk> | f <Hz> | m sinus|darbe | d <yuzde> | w <us> | schumann | "
-         "p <f>/<s|dNN|wNNN>/<dk>,... | led on|off | s | cal";
+         "p <f>/<s|dNN|wNNN>/<dk>,... | uyku [B_uT] [dk] [f1] [f2] | led on|off | s | cal";
 }
 
 class CmdCallbacks : public BLECharacteristicCallbacks {
@@ -333,7 +378,7 @@ class SrvCallbacks : public BLEServerCallbacks {
 };
 
 static void setupBLE() {
-  BLEDevice::init("SPFT180");
+  BLEDevice::init(BOBIN_AD);
   BLEServer *srv = BLEDevice::createServer();
   srv->setCallbacks(new SrvCallbacks());
   BLEService *svc = srv->createService("7a1c0201-5b4e-4f6a-9c1d-2e3f4a5b6c7d");
@@ -371,7 +416,7 @@ void setup() {
   timerStop(g_timer);                         // yalniz surus sirasinda calisir
 
   setupBLE();                                 // BLE cekirdek 0'da, surucu gorevi cekirdek 1'de
-  Serial.println("SPFT180 hazir. " + handleCommand("?"));
+  Serial.println(String(BOBIN_AD) + " hazir. " + handleCommand("?"));
 }
 
 void loop() {
@@ -384,6 +429,7 @@ void loop() {
     if (g_run) vinOk();
     if (g_run && (millis() - g_run_started_ms) / 1000 >= g_session_s) { trip(F_NONE); g_pstep = -1; }
     programTick();
+    uykuTick();
     if (g_status_ch) { String st = statusText(); g_status_ch->setValue(st.c_str()); g_status_ch->notify(); }
   }
   ledUpdate(g_fault != F_NONE, g_run, g_ble_conn);

@@ -5,15 +5,15 @@
 #pragma once
 #include <Arduino.h>
 #include <math.h>
+#include "bobin.h"
 
 constexpr uint32_t PWM_FREQ = 40000;      // Hz (47 uH seri sokla akim dalgalanmasi ~0.25 A t-t)
 constexpr uint8_t  PWM_BITS = 10;         // 80 MHz / 40 kHz = 2000 -> 10 bit
 constexpr uint32_t PWM_MAX  = (1u << PWM_BITS) - 1;
-constexpr float SENSE_V_PER_A = 0.010f * 20.0f;  // 10 mOhm x INA240A1 (20) = 0.2 V/A, REF ortada -> +-8 A
+constexpr float SENSE_V_PER_A = SONT_OHM * 20.0f;  // sont x INA240A1 (20), REF ortada (bobin.h)
 constexpr float D_MAX    = 0.95f;         // bootstrap icin her periyotta en az %5 alt MOSFET
 constexpr float KI       = 0.25f;         // periyot basina genlik duzeltme kazanci
 constexpr float STEP_MAX = 0.05f;         // periyot basina en fazla %5 degisim
-constexpr float I_TRIP   = 4.5f;          // A anlik - aninda kapat
 
 struct Kopru {
   int pin_a, pin_b, pin_is;               // IR2104 IN (kol A), IN (kol B), INA240 cikisi
