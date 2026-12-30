@@ -1,0 +1,486 @@
+<!doctype html>
+<html lang="tr">
+<head>
+  <meta charset="utf-8">
+  <meta name="viewport" content="width=device-width, initial-scale=1">
+  <meta name="description" content="İBİA Uyku Halkası 200 için cihaz bağlantısı gerektirmeyen uyku profili demosu ve kasetli yastık tasarımı.">
+  <link rel="canonical" href="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/">
+  <meta name="theme-color" content="#0d1423">
+  <title>İBİA Uyku Halkası 200</title>
+  <style>
+    :root {
+      color-scheme: dark;
+      --bg: #0d1423;
+      --card: #151e30;
+      --line: #303f58;
+      --text: #edf1fa;
+      --muted: #afbdd3;
+      --mint: #a6efd9;
+      --violet: #c5b5ff;
+    }
+    * { box-sizing: border-box; }
+    body { margin: 0; background: var(--bg); color: var(--text); font: 16px/1.5 system-ui, sans-serif; }
+    main { max-width: 1120px; margin: auto; padding: clamp(24px, 6vw, 68px) clamp(16px, 4vw, 36px); }
+    .hero { display: grid; grid-template-columns: minmax(0, .85fr) minmax(0, 1.15fr); align-items: center; gap: clamp(16px, 4vw, 36px); margin-bottom: 24px; }
+    .hero-copy { min-width: 0; }
+    .hero-copy > p { max-width: 52ch; }
+    .hero-photo { margin: 0; overflow: hidden; border: 1px solid var(--line); border-radius: 20px; background: var(--card); }
+    .hero-photo img { display: block; width: 100%; height: auto; }
+    .hero-photo figcaption { padding: 6px 12px; color: var(--muted); font-size: .75rem; }
+    h1, h2, p { margin: 0; }
+    h1 { font-size: clamp(2.25rem, 7vw, 4.15rem); line-height: 1.04; letter-spacing: -.055em; }
+    h2 { font-size: 1.1rem; }
+    .subtitle { color: var(--mint); font-size: clamp(1rem, 2.5vw, 1.2rem); font-weight: 680; margin-top: 12px; }
+    .muted { color: var(--muted); }
+    .intro { margin-top: 12px; }
+    .setup { display: grid; grid-template-columns: 1.15fr 1fr; gap: 24px; align-items: center; margin-bottom: 15px; }
+    .setup-controls { display: grid; grid-template-columns: 1fr 1fr; gap: 10px; }
+    .setup-controls label { display: grid; gap: 5px; min-width: 0; font-size: .86rem; }
+    .setup-controls select { width: 100%; }
+    select:disabled { opacity: .55; }
+    .setting-note { margin-top: 7px; font-size: .85rem; }
+    .layout { display: grid; grid-template-columns: minmax(280px, .82fr) minmax(0, 1.18fr); gap: 15px; }
+    .card { min-width: 0; padding: clamp(16px, 3vw, 27px); border: 1px solid var(--line); background: var(--card); border-radius: 20px; }
+    .session { background: radial-gradient(ellipse at 0 0, #20374b, transparent 70%), var(--card); }
+    .status { color: var(--mint); font-weight: 660; }
+    .time { font-size: clamp(3.5rem, 9vw, 5.4rem); line-height: 1; font-weight: 640; letter-spacing: -.065em; margin: 21px 0 4px; font-variant-numeric: tabular-nums; }
+    .progress { width: 100%; height: 9px; display: block; margin: 18px 0 20px; accent-color: var(--mint); border: 0; border-radius: 8px; overflow: hidden; background: #34445b; }
+    .progress::-webkit-progress-bar { background: #34445b; }
+    .progress::-webkit-progress-value { background: var(--mint); }
+    .progress::-moz-progress-bar { background: var(--mint); }
+    .controls { display: flex; flex-wrap: wrap; gap: 8px; }
+    button, select { font: inherit; color: var(--text); border: 1px solid var(--line); border-radius: 9px; background: #1c2a40; padding: 8px 12px; min-height: 44px; }
+    button { cursor: pointer; }
+    button[disabled] { opacity: .5; cursor: default; }
+    button.primary { background: var(--mint); border-color: var(--mint); color: #10231f; font-weight: 700; }
+    button:hover:not(:disabled), select:hover { filter: brightness(1.16); }
+    :focus-visible { outline: 2px solid var(--violet); outline-offset: 3px; }
+    .speed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 17px; color: var(--muted); font-size: .88rem; }
+    .metrics { margin: 0 0 13px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
+    .metric { border-left: 2px solid var(--line); padding-left: 9px; }
+    dt { color: var(--muted); font-size: .79rem; }
+    dd { margin: 4px 0 0; font-size: clamp(1rem, 3.3vw, 1.48rem); font-weight: 650; font-variant-numeric: tabular-nums; }
+    .legends { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px 17px; font-size: .82rem; color: var(--muted); }
+    .legend::before { content: ''; display: inline-block; width: 14px; height: 2px; background: var(--mint); vertical-align: middle; margin-right: 6px; }
+    .legend.field::before { background: var(--violet); }
+    canvas { width: 100%; height: 146px; display: block; margin: 4px 0 0; }
+    .axis { display: flex; justify-content: space-between; padding: 0 6px; font-size: .72rem; color: var(--muted); }
+    .phases { list-style: none; display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 7px; margin: 15px 0 0; padding: 0; }
+    .phases li { border: 1px solid var(--line); border-radius: 10px; padding: 8px; color: var(--muted); font-size: .79rem; }
+    .phases strong { color: var(--text); display: block; }
+    .phases li[aria-current="step"] { background: #233e48; border-color: var(--mint); }
+    .screen-nav { display: flex; gap: 8px; flex-wrap: wrap; margin-bottom: 16px; }
+    .share-button { margin-left: auto; }
+    .share-feedback { margin: -5px 0 12px; font-size: .85rem; color: var(--muted); }
+    .share-feedback a { color: var(--mint); overflow-wrap: anywhere; }
+    .screen-nav button[aria-pressed="true"] { border-color: var(--mint); background: #203a3c; color: var(--mint); font-weight: 700; }
+    .design-card { margin-bottom: 15px; }
+    .design-card h2 { margin-bottom: 8px; }
+    .design-card p + p { margin-top: 8px; }
+    .design-figure { margin-top: 15px; }
+    .design-grid { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; }
+    .design-values { margin: 8px 0 0; }
+    .design-values > div { display: flex; flex-wrap: wrap; justify-content: space-between; gap: 4px 14px; padding: 9px 0; border-bottom: 1px solid var(--line); }
+    .design-values dd { margin: 0; font-size: .95rem; }
+    .design-table-wrap { overflow-x: auto; margin: 10px 0; }
+    .design-table { width: 100%; min-width: 410px; border-collapse: collapse; font-size: .88rem; }
+    .design-table th, .design-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
+    .design-table thead { background: #1c2a40; }
+    .catalog-link { display: inline-block; margin-top: 12px; color: var(--mint); text-underline-offset: .18em; }
+    @media (max-width: 735px) { .design-grid { grid-template-columns: 1fr; gap: 0; } }
+    .notes { margin-top: 18px; font-size: .86rem; }
+    .notes p + p { margin-top: 5px; }
+    @media (max-width: 735px) { .hero, .layout { grid-template-columns: 1fr; } }
+    @media (max-width: 640px) { .setup { grid-template-columns: 1fr; gap: 14px; } }
+    @media (max-width: 540px) {
+      .screen-nav button { flex: 1; min-height: 48px; }
+      .screen-nav .share-button { flex: 1 0 100%; margin-left: 0; }
+      .controls button { flex: 1 1 auto; min-height: 48px; }
+      .design-table-wrap { overscroll-behavior-inline: contain; }
+    }
+    @media (max-width: 400px) {
+      .phases { grid-template-columns: repeat(2, 1fr); }
+      .setup-controls { grid-template-columns: 1fr; }
+    }
+  </style>
+</head>
+<body>
+  <main>
+    <header class="hero">
+      <div class="hero-copy">
+        <h1>İBİA Uyku Halkası 200</h1>
+        <p class="subtitle">Yastık Altı PEMF Modülü</p>
+        <p class="intro muted">200 turlu dairesel yastık bobini için program ve şiddet seçin. Frekansın 10 Hz’den 3 Hz’e geçişini simülasyonda izleyin.</p>
+      </div>
+      <figure class="hero-photo">
+        <img src="coil200_uyku_alan.jpg" width="1774" height="887" fetchpriority="high" alt="Yastıkta uyuyan kurgusal bir yetişkin. Bakır renkli kesik elips bobinin yerini, yeşil eğriler temsili manyetik alanı gösteriyor.">
+        <figcaption>Manyetik alan çizgileri temsili · Yapay zekâyla oluşturulan görsel</figcaption>
+      </figure>
+    </header>
+    <nav class="screen-nav" aria-label="Uygulama ekranları">
+      <button id="show-demo" type="button" aria-controls="demo-screen" aria-pressed="true">Uyku Demosu</button>
+      <button id="show-design" type="button" aria-controls="design-screen" aria-pressed="false">Kasetli Tasarım</button>
+      <button id="share-app" class="share-button" type="button" hidden>Bağlantıyı paylaş</button>
+    </nav>
+    <p id="share-feedback" class="share-feedback" role="status" hidden><span id="share-status"></span> <a id="share-url" href="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/" hidden>Uygulama bağlantısı</a></p>
+    <div id="demo-screen">
+    <section class="setup card" aria-labelledby="setup-title">
+      <div>
+        <h2 id="setup-title">Seans ayarları</h2>
+        <p class="setting-note muted" id="setting-note">Bobin ekseninde, 15 cm’de tam şiddet hedefi 30 µT.</p>
+      </div>
+      <div class="setup-controls">
+        <label for="program">Program
+          <select id="program">
+            <option value="short">Kısa · 20 dk</option>
+            <option value="standard" selected>Standart · 30 dk</option>
+          </select>
+        </label>
+        <label for="intensity">Simülasyon şiddeti
+          <select id="intensity">
+            <option value="50">Düşük · %50</option>
+            <option value="75">Orta · %75</option>
+            <option value="100" selected>Tam · %100</option>
+          </select>
+        </label>
+      </div>
+    </section>
+    <div class="layout">
+      <section class="session card" aria-label="Demo denetimleri">
+        <p class="status" id="status" role="status">Demo hazır</p>
+        <p class="time" id="remaining" aria-label="Kalan süre">30:00</p>
+        <p class="muted">Kalan simülasyon süresi</p>
+        <progress class="progress" id="progress" max="1800" value="0" aria-label="Demo ilerlemesi"></progress>
+        <div class="controls">
+          <button class="primary" id="start" type="button">Demoyu başlat</button>
+          <button id="reset" type="button" disabled>Sıfırla</button>
+        </div>
+        <label class="speed" for="speed">Oynatma hızı
+          <select id="speed">
+            <option value="60">60× · hızlandırılmış</option>
+            <option value="1">1× · gerçek zamanlı</option>
+          </select>
+        </label>
+        <noscript>Demoyu çalıştırmak için tarayıcıda JavaScript’i açın.</noscript>
+      </section>
+      <section class="card" aria-labelledby="profile-title">
+        <dl class="metrics">
+          <div class="metric"><dt>Frekans</dt><dd id="frequency">—</dd></div>
+          <div class="metric"><dt>Eksende 15 cm’de tepe alan</dt><dd id="field">0 µT</dd></div>
+          <div class="metric"><dt>Tepe akım</dt><dd id="current">0 mA</dd></div>
+        </dl>
+        <h2 id="profile-title">30 dakikalık profil</h2>
+        <div class="legends"><span class="legend">Frekans (3–10 Hz)</span><span class="legend field">Alan (0–30 µT)</span></div>
+        <canvas id="chart" role="img" aria-label="Zamana göre frekans ve 15 santimetrede hesaplanan tepe alan"></canvas>
+        <div class="axis" id="axis" aria-hidden="true"><span>0 dk</span><span>10 dk</span><span>20 dk</span><span>30 dk</span></div>
+        <ol class="phases" id="phases">
+          <li><strong>Açılış</strong><span>00:00–01:00</span></li>
+          <li><strong>Frekans geçişi</strong><span>01:00–19:12</span></li>
+          <li><strong>Sabit 3 Hz</strong><span>19:12–29:00</span></li>
+          <li><strong>Kapanış</strong><span>29:00–30:00</span></li>
+        </ol>
+      </section>
+    </div>
+    <section class="notes muted" aria-label="Prototip bilgisi">
+      <p>Bu yazılım prototipi cihaz bağlantısı kurmaz. Alan ve akım değerleri simülasyon hesabıdır.</p>
+      <p>Uykuya etkisi ve uyku sırasında kullanım güvenliği doğrulanmamıştır.</p>
+    </section>
+    </div>
+    <section id="design-screen" aria-labelledby="design-title" hidden>
+      <div class="card design-card">
+        <h2 id="design-title">Kasetli yastık</h2>
+        <p class="muted">Boyun destekli minderin altında yalıtım katmanı, yandan çıkarılabilen bobin kaseti ve pasif hava açıklıkları bulunur. Sürücü yastığın dışında konumlanır.</p>
+        <figure class="hero-photo design-figure">
+          <img src="coil200_kasetli_konsept.jpg" width="1752" height="897" loading="lazy" alt="Kasetli yastığın montajlı görünümü ve minder, yalıtım, bobin kaseti, havalandırmalı taban ile haricî sürücüyü gösteren katman çizimi">
+          <figcaption>Kavramsal çizim · Oklar öngörülen hava yolunu gösterir.</figcaption>
+        </figure>
+        <a class="catalog-link" href="IBIA_Uyku_Halkasi_200_Akademik_Katalog.pdf" target="_blank" rel="noopener">Akademik kataloğu aç (PDF)</a>
+      </div>
+      <div class="design-grid">
+        <section class="card design-card" aria-labelledby="measured-title">
+          <h2 id="measured-title">Mevcut bobin ölçümleri</h2>
+          <p class="muted">Coil200N×15H×120R · 200 tur · Ø0,5 mm bakır tel</p>
+          <dl class="design-values">
+            <div><dt>Direnç</dt><dd>≈13 Ω</dd></div>
+            <div><dt>Endüktans</dt><dd>≈24 mH</dd></div>
+            <div><dt>Nominal sarım çapı</dt><dd>Ø240 mm</dd></div>
+          </dl>
+          <p class="muted setting-note">Demo grafiği bu bobinin hesaplanan eksen alanını gösterir.</p>
+        </section>
+        <section class="card design-card" aria-labelledby="modeled-title">
+          <h2 id="modeled-title">Ortak bobin ve kaset taslağı</h2>
+          <p class="muted">Tasarım raporunda İBİA ve Podo Vet için 22 mm bobin alt montajı ve 27,5 mm dış kaset öngörülüyor.</p>
+          <p class="muted">Ø1,00 mm referans modelinde 0,50 A RMS hesap koşulunda eksen alanı 50 mm’de 0,41 mT RMS, 70 mm’de 0,34 mT RMS.</p>
+        </section>
+      </div>
+      <section class="card design-card" aria-labelledby="variants-title">
+        <h2 id="variants-title">Alternatif tel çapları</h2>
+        <p class="muted" id="variants-note">Tasarım raporundaki tahminler. Bakır kaybı 0,50 A RMS ve 40 °C için hesaplanmıştır.</p>
+        <div class="design-table-wrap" role="region" aria-labelledby="variants-title" tabindex="0">
+          <table class="design-table" aria-describedby="variants-note">
+            <thead><tr><th scope="col">Bakır çapı</th><th scope="col">Direnç, 40 °C</th><th scope="col">Endüktans</th><th scope="col">Bakır kütlesi</th><th scope="col">Bakır kaybı</th></tr></thead>
+            <tbody>
+              <tr><th scope="row">Ø0,80 mm</th><td>5,44 Ω</td><td>18,74 mH</td><td>679 g</td><td>1,36 W</td></tr>
+              <tr><th scope="row">Ø1,00 mm</th><td>3,47 Ω</td><td>17,84 mH</td><td>1.058 g</td><td>0,87 W</td></tr>
+              <tr><th scope="row">Ø1,20 mm</th><td>2,42 Ω</td><td>16,43 mH</td><td>1.528 g</td><td>0,61 W</td></tr>
+            </tbody>
+          </table>
+        </div>
+        <p class="muted">Kaset içindeki alan, sıcaklık, ses ve koruma kesmesi tezgâh testinde doğrulanmayı bekliyor.</p>
+      </section>
+    </section>
+  </main>
+  <script>
+    'use strict';
+
+    // SP-FT-180 profili ve Coil200N alan katsayısı (app/spft180.html).
+    const programs = { short: 20, standard: 30 };
+    const intensityLevels = [50, 75, 100];
+    const preferencesKey = 'coil200-uyku-v1';
+    const ramp = 60;
+    const fullField = 30;
+    const fieldPerAmp = 233.4;
+    const stages = ['Açılış', 'Frekans geçişi', 'Sabit 3 Hz', 'Kapanış'];
+
+    function profileAt(t, total, intensity) {
+      const sweep = Math.round((total - 2 * ramp) * 0.65);
+      const sweepPosition = Math.max(0, Math.min(1, (t - ramp) / sweep));
+      const frequency = 10 * (3 / 10) ** sweepPosition;
+      const envelope = t >= total ? 0 : Math.max(0.1, Math.min(1, t / ramp, (total - t) / ramp));
+      const field = fullField * intensity / 100 * envelope;
+      const stage = t < ramp ? 0 : t < ramp + sweep ? 1 : t < total - ramp ? 2 : 3;
+      return { frequency, field, current: field / fieldPerAmp * 1000, stage };
+    }
+
+    const byId = id => document.getElementById(id);
+    const start = byId('start');
+    const reset = byId('reset');
+    const program = byId('program');
+    const intensity = byId('intensity');
+    const speed = byId('speed');
+    const chart = byId('chart');
+    const phases = Array.from(byId('phases').children);
+    const formatHz = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 1 });
+    const formatValue = new Intl.NumberFormat('tr-TR', { maximumFractionDigits: 0 });
+    let state = 'idle';
+    let elapsed = 0;
+    let anchor = 0;
+    let playback = Number(speed.value);
+    let frame = 0;
+    let lastPaint = -Infinity;
+
+    function storedSettings() {
+      const defaults = { program: 'standard', intensity: 100 };
+      try {
+        const saved = JSON.parse(localStorage.getItem(preferencesKey));
+        if (saved && Object.hasOwn(programs, saved.program) && intensityLevels.includes(saved.intensity)) return saved;
+      } catch {
+        // The browser may restrict storage for local HTML files.
+      }
+      return defaults;
+    }
+
+    const settings = storedSettings();
+    program.value = settings.program;
+    intensity.value = String(settings.intensity);
+    const duration = () => programs[settings.program] * 60;
+
+    function saveSettings() {
+      try {
+        localStorage.setItem(preferencesKey, JSON.stringify(settings));
+      } catch {
+        // Settings still work for the current page.
+      }
+    }
+
+    function formatTime(seconds) {
+      const two = n => String(n).padStart(2, '0');
+      return `${two(Math.floor(seconds / 60))}:${two(seconds % 60)}`;
+    }
+
+    function renderSettings() {
+      const minutes = programs[settings.program];
+      const total = duration();
+      byId('setting-note').textContent = `Bobin ekseninde, 15 cm’de seçilen tepe alan hedefi ${formatHz.format(fullField * settings.intensity / 100)} µT.`;
+      byId('progress').max = total;
+      byId('profile-title').textContent = `${minutes} dakikalık profil`;
+      const axis = minutes === 20 ? [0, 5, 10, 15, 20] : [0, 10, 20, 30];
+      byId('axis').replaceChildren(...axis.map(minute => {
+        const label = document.createElement('span');
+        label.textContent = `${minute} dk`;
+        return label;
+      }));
+      const bounds = [0, ramp, ramp + Math.round((total - 2 * ramp) * .65), total - ramp, total];
+      phases.forEach((phase, i) => {
+        phase.lastElementChild.textContent = `${formatTime(bounds[i])}–${formatTime(bounds[i + 1])}`;
+      });
+    }
+
+    function draw(t) {
+      const total = duration();
+      const bounds = chart.getBoundingClientRect();
+      if (!bounds.width || !bounds.height) return;
+      const scale = window.devicePixelRatio || 1;
+      const width = bounds.width;
+      const height = bounds.height;
+      const pixelWidth = Math.round(width * scale);
+      const pixelHeight = Math.round(height * scale);
+      if (chart.width !== pixelWidth || chart.height !== pixelHeight) {
+        chart.width = pixelWidth;
+        chart.height = pixelHeight;
+      }
+      const ctx = chart.getContext('2d');
+      if (!ctx) return;
+      ctx.setTransform(scale, 0, 0, scale, 0, 0);
+      ctx.clearRect(0, 0, width, height);
+      const x = seconds => 7 + (width - 14) * seconds / total;
+      const y = fraction => height - 9 - (height - 18) * fraction;
+      ctx.lineWidth = 1;
+      ctx.strokeStyle = '#34445b';
+      for (const grid of [0, .25, .5, .75, 1]) {
+        ctx.beginPath();
+        ctx.moveTo(x(0), y(grid));
+        ctx.lineTo(x(total), y(grid));
+        ctx.stroke();
+      }
+      for (const [color, value] of [['#a6efd9', p => (p.frequency - 3) / 7], ['#c5b5ff', p => p.field / fullField]]) {
+        ctx.beginPath();
+        ctx.strokeStyle = color;
+        ctx.lineWidth = 2;
+        for (let s = 0; s <= total; s += 5) ctx.lineTo(x(s), y(value(profileAt(s, total, settings.intensity))));
+        ctx.stroke();
+      }
+      ctx.beginPath();
+      ctx.strokeStyle = '#edf1fa';
+      ctx.lineWidth = 1;
+      ctx.moveTo(x(t), y(0));
+      ctx.lineTo(x(t), y(1));
+      ctx.stroke();
+    }
+
+    function render() {
+      const total = duration();
+      const profile = profileAt(elapsed, total, settings.intensity);
+      const active = state === 'running' || state === 'paused';
+      byId('remaining').textContent = formatTime(Math.ceil(total - elapsed));
+      byId('progress').value = elapsed;
+      byId('frequency').textContent = active ? `${formatHz.format(profile.frequency)} Hz` : '—';
+      byId('field').textContent = `${formatHz.format(active ? profile.field : 0)} µT`;
+      byId('current').textContent = `${formatValue.format(active ? profile.current : 0)} mA`;
+      const statuses = { idle: 'Demo hazır', running: stages[profile.stage], paused: 'Demo duraklatıldı', done: 'Demo tamamlandı' };
+      const status = byId('status');
+      if (status.textContent !== statuses[state]) status.textContent = statuses[state];
+      const actions = { idle: 'Demoyu başlat', running: 'Duraklat', paused: 'Devam et', done: 'Yeniden başlat' };
+      if (start.textContent !== actions[state]) start.textContent = actions[state];
+      reset.disabled = state === 'idle';
+      program.disabled = active;
+      intensity.disabled = active;
+      phases.forEach((phase, index) => {
+        if (active && index === profile.stage) phase.setAttribute('aria-current', 'step');
+        else phase.removeAttribute('aria-current');
+      });
+      draw(elapsed);
+    }
+
+    function advance(now) {
+      const total = duration();
+      elapsed = Math.min(total, elapsed + (now - anchor) * playback / 1000);
+      anchor = now;
+      if (elapsed === total) state = 'done';
+    }
+
+    function tick(now) {
+      advance(now);
+      if (state === 'done' || now - lastPaint >= 100) {
+        lastPaint = now;
+        render();
+      }
+      if (state === 'running') frame = requestAnimationFrame(tick);
+    }
+
+    start.addEventListener('click', () => {
+      if (state === 'running') {
+        advance(performance.now());
+        cancelAnimationFrame(frame);
+        if (state !== 'done') state = 'paused';
+      } else {
+        if (state === 'done') elapsed = 0;
+        state = 'running';
+        anchor = performance.now();
+        frame = requestAnimationFrame(tick);
+      }
+      render();
+    });
+    reset.addEventListener('click', () => {
+      cancelAnimationFrame(frame);
+      state = 'idle';
+      elapsed = 0;
+      render();
+    });
+    speed.addEventListener('change', () => {
+      if (state === 'running') {
+        advance(performance.now());
+        if (state === 'done') cancelAnimationFrame(frame);
+      }
+      playback = Number(speed.value);
+      render();
+    });
+    function changeSettings() {
+      if (state === 'running' || state === 'paused') return;
+      const newIntensity = Number(intensity.value);
+      if (!Object.hasOwn(programs, program.value) || !intensityLevels.includes(newIntensity)) return;
+      settings.program = program.value;
+      settings.intensity = newIntensity;
+      elapsed = 0;
+      state = 'idle';
+      saveSettings();
+      renderSettings();
+      render();
+    }
+    program.addEventListener('change', changeSettings);
+    intensity.addEventListener('change', changeSettings);
+    const demoScreen = byId('demo-screen');
+    const designScreen = byId('design-screen');
+    const demoButton = byId('show-demo');
+    const designButton = byId('show-design');
+
+    function showDesign(show) {
+      demoScreen.hidden = show;
+      designScreen.hidden = !show;
+      demoButton.setAttribute('aria-pressed', String(!show));
+      designButton.setAttribute('aria-pressed', String(show));
+      if (!show) draw(elapsed);
+    }
+
+    demoButton.addEventListener('click', () => showDesign(false));
+    designButton.addEventListener('click', () => showDesign(true));
+    const shareButton = byId('share-app');
+    const shareFeedback = byId('share-feedback');
+    const shareStatus = byId('share-status');
+    const shareUrl = byId('share-url');
+    shareButton.hidden = false;
+    shareButton.addEventListener('click', async () => {
+      shareFeedback.hidden = true;
+      shareUrl.hidden = true;
+      try {
+        if (navigator.share) {
+          await navigator.share({ title: document.title, url: shareUrl.href });
+          return;
+        }
+        await navigator.clipboard.writeText(shareUrl.href);
+        shareStatus.textContent = 'Bağlantı kopyalandı.';
+      } catch (error) {
+        if (error.name === 'AbortError') return;
+        shareStatus.textContent = 'Paylaşmak için bağlantıyı kopyalayın.';
+        shareUrl.hidden = false;
+      }
+      shareFeedback.hidden = false;
+    });
+
+    if ('ResizeObserver' in window) new ResizeObserver(() => draw(elapsed)).observe(chart);
+    else window.addEventListener('resize', () => draw(elapsed));
+    renderSettings();
+    render();
+  </script>
+</body>
+</html>
