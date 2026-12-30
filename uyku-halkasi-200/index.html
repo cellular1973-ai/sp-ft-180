@@ -58,6 +58,7 @@
     .speed { display: flex; flex-wrap: wrap; align-items: center; gap: 10px; margin-top: 17px; color: var(--muted); font-size: .88rem; }
     .metrics { margin: 0 0 13px; display: grid; grid-template-columns: repeat(3, minmax(0, 1fr)); gap: 8px; }
     .metric { border-left: 2px solid var(--line); padding-left: 9px; }
+    .metric-sub { display: block; margin-top: 2px; font-size: .74rem; font-weight: 400; color: var(--muted); }
     dt { color: var(--muted); font-size: .79rem; }
     dd { margin: 4px 0 0; font-size: clamp(1rem, 3.3vw, 1.48rem); font-weight: 650; font-variant-numeric: tabular-nums; }
     .legends { margin-top: 14px; display: flex; flex-wrap: wrap; gap: 7px 17px; font-size: .82rem; color: var(--muted); }
@@ -86,6 +87,12 @@
     .design-table { width: 100%; min-width: 410px; border-collapse: collapse; font-size: .88rem; }
     .design-table th, .design-table td { padding: 8px; text-align: left; border-bottom: 1px solid var(--line); white-space: nowrap; }
     .design-table thead { background: #1c2a40; }
+    .design-table tr.is-current { background: rgba(166, 239, 217, .08); }
+    .design-table tr.is-current th { color: var(--mint); }
+    .design-list { margin: 8px 0 0; padding-left: 18px; color: var(--muted); font-size: .9rem; }
+    .design-list li + li { margin-top: 6px; }
+    .design-list strong { color: var(--text); }
+    .ref-link { color: var(--mint); text-underline-offset: .18em; }
     .catalog-link { display: inline-block; margin-top: 12px; color: var(--mint); text-underline-offset: .18em; }
     @media (max-width: 735px) { .design-grid { grid-template-columns: 1fr; gap: 0; } }
     .notes { margin-top: 18px; font-size: .86rem; }
@@ -165,9 +172,9 @@
       </section>
       <section class="card" aria-labelledby="profile-title">
         <dl class="metrics">
-          <div class="metric"><dt>Frekans</dt><dd id="frequency">—</dd></div>
-          <div class="metric"><dt>Eksende 15 cm’de tepe alan</dt><dd id="field">0 µT</dd></div>
-          <div class="metric"><dt>Tepe akım</dt><dd id="current">0 mA</dd></div>
+          <div class="metric"><dt>Frekans (sinüs)</dt><dd id="frequency">—</dd><span class="metric-sub" id="freq-sub">10 → 3 Hz rampa</span></div>
+          <div class="metric"><dt>Eksende 15 cm’de tepe alan</dt><dd id="field">0 µT</dd><span class="metric-sub" id="scalp-field">5 cm ≈ 0 µT tepe</span></div>
+          <div class="metric"><dt>Tepe akım</dt><dd id="current">0 mA</dd><span class="metric-sub" id="power-est">Ø0,5 mm ≈ 0 W</span></div>
         </dl>
         <h2 id="profile-title">30 dakikalık profil</h2>
         <div class="legends"><span class="legend">Frekans (3–10 Hz)</span><span class="legend field">Alan (0–30 µT)</span></div>
@@ -191,8 +198,8 @@
         <h2 id="design-title">Kasetli yastık</h2>
         <p class="muted">Boyun destekli minderin altında yalıtım katmanı, yandan çıkarılabilen bobin kaseti ve pasif hava açıklıkları bulunur. Sürücü yastığın dışında konumlanır.</p>
         <figure class="hero-photo design-figure">
-          <img src="coil200_kasetli_konsept.jpg" width="1752" height="897" loading="lazy" alt="Kasetli yastığın montajlı görünümü ve minder, yalıtım, bobin kaseti, havalandırmalı taban ile haricî sürücüyü gösteren katman çizimi">
-          <figcaption>Kavramsal çizim · Oklar öngörülen hava yolunu gösterir.</figcaption>
+          <img src="coil200_kasetli_konsept.jpg" width="1376" height="768" loading="lazy" alt="İBİA Uyku Halkası 200 kasetli yastık konsepti: boyun destekli minder, yalıtım katmanı, kalıplanmış yalıtkan gövde üzerindeki labirent hava kanalları, Coil 200N×15H×120R bobini, yan hava açıklıkları ve 10→3 Hz sinüs haricî sürücü">
+          <figcaption>Kavramsal çizim · WO2024156638A1 uyarlamalı labirent hava kanalları ve 10→3 Hz sinüs sürücü.</figcaption>
         </figure>
         <a class="catalog-link" href="IBIA_Uyku_Halkasi_200_Akademik_Katalog.pdf" target="_blank" rel="noopener">Akademik kataloğu aç (PDF)</a>
       </div>
@@ -209,25 +216,43 @@
         </section>
         <section class="card design-card" aria-labelledby="modeled-title">
           <h2 id="modeled-title">Ortak bobin ve kaset taslağı</h2>
-          <p class="muted">Tasarım raporunda İBİA ve Podo Vet için 22 mm bobin alt montajı ve 27,5 mm dış kaset öngörülüyor.</p>
-          <p class="muted">Ø1,00 mm referans modelinde 0,50 A RMS hesap koşulunda eksen alanı 50 mm’de 0,41 mT RMS, 70 mm’de 0,34 mT RMS.</p>
+          <p class="muted">İBİA ve Podo Vet ortak alt montajı: <strong>15 mm</strong> bobin yüksekliği (<code>15H</code>) + <strong>3,5 mm</strong> alt/üst vakum döküm yalıtkan + <strong>3,5 mm</strong> alt labirent hava kanalı = <strong>22 mm</strong> alt montaj (dış kaset <strong>27,5 mm</strong>).</p>
+          <p class="muted">Ø1,00 mm referans modelinde 0,50 A RMS (0,71 A tepe) koşulunda eksen alanı 50 mm’de 0,41 mT RMS, 70 mm’de 0,34 mT RMS’dir. Demo %100 (129 mA tepe / 91 mA RMS) koşulunda 50 mm’de ≈106 µT tepe (75 µT RMS) elde edilir.</p>
         </section>
       </div>
       <section class="card design-card" aria-labelledby="variants-title">
-        <h2 id="variants-title">Alternatif tel çapları</h2>
-        <p class="muted" id="variants-note">Tasarım raporundaki tahminler. Bakır kaybı 0,50 A RMS ve 40 °C için hesaplanmıştır.</p>
+        <h2 id="variants-title">Tel çapları karşılaştırması (Coil200N×15H×120R)</h2>
+        <p class="muted" id="variants-note">Mevcut Ø0,50 mm bobin ile alternatif tel çaplarının 40 °C direnç, kütle ve iki farklı akım rejimindeki (demo 129 mA tepe vs. yüksek 0,50 A RMS) bakır kaybı karşılaştırması.</p>
         <div class="design-table-wrap" role="region" aria-labelledby="variants-title" tabindex="0">
           <table class="design-table" aria-describedby="variants-note">
-            <thead><tr><th scope="col">Bakır çapı</th><th scope="col">Direnç, 40 °C</th><th scope="col">Endüktans</th><th scope="col">Bakır kütlesi</th><th scope="col">Bakır kaybı</th></tr></thead>
+            <thead><tr><th scope="col">Bakır çapı</th><th scope="col">Direnç, 40 °C</th><th scope="col">Endüktans</th><th scope="col">Bakır kütlesi</th><th scope="col">Kayıp (129 mA tepe)</th><th scope="col">Kayıp (0,50 A RMS)</th></tr></thead>
             <tbody>
-              <tr><th scope="row">Ø0,80 mm</th><td>5,44 Ω</td><td>18,74 mH</td><td>679 g</td><td>1,36 W</td></tr>
-              <tr><th scope="row">Ø1,00 mm</th><td>3,47 Ω</td><td>17,84 mH</td><td>1.058 g</td><td>0,87 W</td></tr>
-              <tr><th scope="row">Ø1,20 mm</th><td>2,42 Ω</td><td>16,43 mH</td><td>1.528 g</td><td>0,61 W</td></tr>
+              <tr class="is-current"><th scope="row">Ø0,50 mm (mevcut)</th><td>≈13 Ω</td><td>≈24 mH</td><td>≈265 g</td><td>0,11 W</td><td>3,25 W</td></tr>
+              <tr><th scope="row">Ø0,80 mm</th><td>5,44 Ω</td><td>18,74 mH</td><td>679 g</td><td>0,05 W</td><td>1,36 W</td></tr>
+              <tr><th scope="row">Ø1,00 mm</th><td>3,47 Ω</td><td>17,84 mH</td><td>1.058 g</td><td>0,03 W</td><td>0,87 W</td></tr>
+              <tr><th scope="row">Ø1,20 mm</th><td>2,42 Ω</td><td>16,43 mH</td><td>1.528 g</td><td>0,02 W</td><td>0,61 W</td></tr>
             </tbody>
           </table>
         </div>
         <p class="muted">Kaset içindeki alan, sıcaklık, ses ve koruma kesmesi tezgâh testinde doğrulanmayı bekliyor.</p>
       </section>
+      <div class="design-grid">
+        <section class="card design-card" aria-labelledby="refs-title">
+          <h2 id="refs-title">Patent ve klinik referanslar</h2>
+          <ul class="design-list">
+            <li><strong><a class="ref-link" href="https://patents.google.com/patent/WO2024156638A1/en" target="_blank" rel="noopener">WO2024156638A1</a> (Zimmer MedizinSysteme):</strong> Kalıplanmış yalıtkan gövde ve alt labirent soğutma kanalı mimarisinin yastık altı fansız hava soğutmasına uyarlanması.</li>
+            <li><strong><a class="ref-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10307909/" target="_blank" rel="noopener">PMC10307909</a> (Liao et al., 2023 · n=153 RCT):</strong> 1 Hz darbeli SuMian (PMTS) çalışmasında bildirilen ısı (%5,9–%11,8) ve cilt/dermatit (%7,4–%16,2) şikâyetlerine karşı &lt;2 °C termal tasarım, ISO 10993-10 biyouyumlu kılıf, uyku başlangıcında otomatik kesme, çift kör termal Sham (B=0) ve PSG/EEG uyumlu sıfır-EMI lineer sürücü.</li>
+          </ul>
+        </section>
+        <section class="card design-card" aria-labelledby="safety-title">
+          <h2 id="safety-title">Güvenlik sınırları ve dışlama kriterleri</h2>
+          <ul class="design-list">
+            <li><strong>ICNIRP 2010 (10 Hz Genel Halk):</strong> ≤0,50 mT RMS sınırının altında (demo %100’de 5 cm’de ≈0,075 mT RMS; CNS E<sub>rms</sub> &lt; 1,2 mV/m).</li>
+            <li><strong>IEC 60601-1 Termal &amp; Elektriksel:</strong> SELV &lt;24 V DC (2×MOPP adaptör), temas yüzeyi ≤41 °C, 2× yedekli 10 kΩ NTC + 45 °C seri termal sigorta, seans sonu donanımsal röle kesmesi.</li>
+            <li><strong>Dışlama kriterleri (PMC10307909):</strong> Epilepsi öyküsü, implante metal/mıknatıs veya aktif implant (kalp pili, koklear implant, DBS), gebelik, tedavi edilmemiş ağır OSAS (AHI &gt; 15) veya PLMS (&gt; 15), 18 yaş altı / 65 yaş üstü.</li>
+          </ul>
+        </section>
+      </div>
     </section>
   </main>
   <script>
@@ -240,6 +265,8 @@
     const ramp = 60;
     const fullField = 30;
     const fieldPerAmp = 233.4;
+    const scalpFieldPerAmp = 824.0;
+    const measuredCoilOhms = 13.0;
     const stages = ['Açılış', 'Frekans geçişi', 'Sabit 3 Hz', 'Kapanış'];
 
     function profileAt(t, total, intensity) {
@@ -301,7 +328,10 @@
     function renderSettings() {
       const minutes = programs[settings.program];
       const total = duration();
-      byId('setting-note').textContent = `Bobin ekseninde, 15 cm’de seçilen tepe alan hedefi ${formatHz.format(fullField * settings.intensity / 100)} µT.`;
+      const target15 = fullField * settings.intensity / 100;
+      const target5 = target15 * (scalpFieldPerAmp / fieldPerAmp);
+      const target5Rms = target5 / Math.SQRT2;
+      byId('setting-note').textContent = `Bobin ekseninde, 15 cm’de seçilen sinüs tepe hedefi ${formatHz.format(target15)} µT (kafa derisi 5 cm ≈ ${formatValue.format(target5)} µT tepe · ${formatValue.format(target5Rms)} µT RMS).`;
       byId('progress').max = total;
       byId('profile-title').textContent = `${minutes} dakikalık profil`;
       const axis = minutes === 20 ? [0, 5, 10, 15, 20] : [0, 10, 20, 30];
@@ -367,6 +397,11 @@
       byId('frequency').textContent = active ? `${formatHz.format(profile.frequency)} Hz` : '—';
       byId('field').textContent = `${formatHz.format(active ? profile.field : 0)} µT`;
       byId('current').textContent = `${formatValue.format(active ? profile.current : 0)} mA`;
+      const scalpPeak = active ? profile.field * (scalpFieldPerAmp / fieldPerAmp) : 0;
+      const currentRmsA = active ? (profile.current / 1000) / Math.SQRT2 : 0;
+      const powerW = currentRmsA * currentRmsA * measuredCoilOhms;
+      byId('scalp-field').textContent = `5 cm ≈ ${formatValue.format(scalpPeak)} µT tepe`;
+      byId('power-est').textContent = `Ø0,5 mm ≈ ${powerW.toFixed(2).replace('.', ',')} W`;
       const statuses = { idle: 'Demo hazır', running: stages[profile.stage], paused: 'Demo duraklatıldı', done: 'Demo tamamlandı' };
       const status = byId('status');
       if (status.textContent !== statuses[state]) status.textContent = statuses[state];
