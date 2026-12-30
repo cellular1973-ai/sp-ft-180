@@ -94,7 +94,20 @@
     .design-list strong { color: var(--text); }
     .ref-link { color: var(--mint); text-underline-offset: .18em; }
     .catalog-link { display: inline-block; margin-top: 12px; color: var(--mint); text-underline-offset: .18em; }
-    @media (max-width: 735px) { .design-grid { grid-template-columns: 1fr; gap: 0; } }
+    .calc-presets { display: flex; flex-wrap: wrap; gap: 8px; margin: 12px 0 16px; }
+    .calc-presets button { font-size: .84rem; padding: 6px 11px; min-height: 38px; }
+    .calc-inputs { display: grid; grid-template-columns: repeat(4, minmax(0, 1fr)); gap: 10px; }
+    .calc-inputs label { display: grid; gap: 5px; font-size: .82rem; color: var(--muted); }
+    .calc-inputs input { width: 100%; font: inherit; color: var(--text); border: 1px solid var(--line); border-radius: 9px; background: #1c2a40; padding: 8px 10px; min-height: 42px; font-variant-numeric: tabular-nums; }
+    .calc-results { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 15px; margin-top: 15px; }
+    .badge { display: inline-block; padding: 4px 10px; border-radius: 999px; font-size: .8rem; font-weight: 700; margin-top: 8px; }
+    .badge.ok { background: rgba(166, 239, 217, .16); color: var(--mint); border: 1px solid var(--mint); }
+    .badge.warn { background: rgba(251, 191, 36, .16); color: #fcd34d; border: 1px solid #f59e0b; }
+    .formula-box { display: grid; grid-template-columns: repeat(2, minmax(0, 1fr)); gap: 10px; margin-top: 10px; }
+    .formula-item { padding: 10px 12px; border: 1px solid var(--line); border-radius: 12px; background: #101929; font-size: .83rem; }
+    .formula-item strong { display: block; color: var(--mint); margin-bottom: 3px; }
+    .formula-item code { color: var(--text); font-family: ui-monospace, SFMono-Regular, Consolas, monospace; font-size: .8rem; }
+    @media (max-width: 735px) { .design-grid, .calc-results, .formula-box { grid-template-columns: 1fr; gap: 12px; } .calc-inputs { grid-template-columns: repeat(2, minmax(0, 1fr)); } }
     .notes { margin-top: 18px; font-size: .86rem; }
     .notes p + p { margin-top: 5px; }
     @media (max-width: 735px) { .hero, .layout { grid-template-columns: 1fr; } }
@@ -127,6 +140,7 @@
     <nav class="screen-nav" aria-label="Uygulama ekranları">
       <button id="show-demo" type="button" aria-controls="demo-screen" aria-pressed="true">Uyku Demosu</button>
       <button id="show-design" type="button" aria-controls="design-screen" aria-pressed="false">Kasetli Tasarım</button>
+      <button id="show-calc" type="button" aria-controls="calc-screen" aria-pressed="false">Bobin Hesaplayıcı</button>
       <button id="share-app" class="share-button" type="button" hidden>Bağlantıyı paylaş</button>
     </nav>
     <p id="share-feedback" class="share-feedback" role="status" hidden><span id="share-status"></span> <a id="share-url" href="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/" hidden>Uygulama bağlantısı</a></p>
@@ -253,6 +267,59 @@
           </ul>
         </section>
       </div>
+    </section>
+    <section id="calc-screen" aria-labelledby="calc-title" hidden>
+      <div class="card design-card">
+        <h2 id="calc-title">Bobin ve Kaset Hesaplayıcı (Biot-Savart · Wheeler · WO2024156638A1)</h2>
+        <p class="muted">Sarım sayısı, yarıçap, tel çapı, akım ve mesafe değerlerini değiştirerek eksenel manyetik alanı, endüktansı, bakır kaybını, WO2024156638A1 kaset kalınlığını ve ICNIRP 2010 güvenlik payını anlık hesaplayın.</p>
+        <div class="calc-presets" role="group" aria-label="Hazır bobin profilleri">
+          <button type="button" data-preset="ibia-current">İBİA Mevcut (Ø0,50 mm · 91 mA RMS)</button>
+          <button type="button" data-preset="ibia-ref">İBİA Referans (Ø1,00 mm · 0,50 A RMS)</button>
+          <button type="button" data-preset="podovet">Podo Vet Test (Ø0,80 mm · 1,00 A · 3 Hz)</button>
+        </div>
+        <div class="calc-inputs">
+          <label for="c-n">Sarım sayısı N (tur)<input id="c-n" type="number" min="10" max="2000" step="10" value="200"></label>
+          <label for="c-r">Ortalama yarıçap R (mm)<input id="c-r" type="number" min="15" max="300" step="5" value="120"></label>
+          <label for="c-h">Sargı yüksekliği H (mm)<input id="c-h" type="number" min="2" max="100" step="1" value="15"></label>
+          <label for="c-d">Bakır tel çapı d (mm)<input id="c-d" type="number" min="0.2" max="3.0" step="0.05" value="0.50"></label>
+          <label for="c-i">Bobin akımı I<sub>rms</sub> (A)<input id="c-i" type="number" min="0.01" max="10" step="0.01" value="0.091"></label>
+          <label for="c-f">Frekans f (Hz)<input id="c-f" type="number" min="0.5" max="100" step="0.5" value="10"></label>
+          <label for="c-z">Hedef mesafe z (mm)<input id="c-z" type="number" min="5" max="300" step="5" value="50"></label>
+          <label for="c-t">Sargı sıcaklığı T (°C)<input id="c-t" type="number" min="15" max="85" step="5" value="40"></label>
+        </div>
+      </div>
+      <div class="calc-results">
+        <section class="card design-card" aria-labelledby="calc-em-title">
+          <h2 id="calc-em-title">Manyetik alan ve elektriksel çıktı</h2>
+          <dl class="design-values">
+            <div><dt>Hedef mesafede B<sub>z</sub> (RMS / tepe)</dt><dd id="out-bz">—</dd></div>
+            <div><dt>15 cm referans B<sub>z</sub> (tepe)</dt><dd id="out-bz15">—</dd></div>
+            <div><dt>DC direnç R<sub>dc</sub>(T) &amp; Endüktans L</dt><dd id="out-rl">—</dd></div>
+            <div><dt>Empedans |Z(f)| &amp; Sürücü gerilimi</dt><dd id="out-zv">—</dd></div>
+            <div><dt>Tel uzunluğu &amp; Bakır kütlesi</dt><dd id="out-wm">—</dd></div>
+          </dl>
+        </section>
+        <section class="card design-card" aria-labelledby="calc-safe-title">
+          <h2 id="calc-safe-title">Termal, kaset (WO2024156638A1) ve ICNIRP 2010</h2>
+          <dl class="design-values">
+            <div><dt>Bakır ısı kaybı P = I<sub>rms</sub>²·R</dt><dd id="out-p">—</dd></div>
+            <div><dt>Soğutma önerisi (alt labirent)</dt><dd id="out-cool">—</dd></div>
+            <div><dt>Kaset istifi (H + 7 mm / maks kanal w)</dt><dd id="out-stack">—</dd></div>
+            <div><dt>ICNIRP 2010 B<sub>rms</sub> limiti (f)</dt><dd id="out-icnirp">—</dd></div>
+            <div><dt>İndüklenen E<sub>rms</sub> (r=85 mm, sınır 20 mV/m)</dt><dd id="out-eind">—</dd></div>
+          </dl>
+          <span id="out-badge" class="badge ok">ICNIRP 2010 sınırları içinde</span>
+        </section>
+      </div>
+      <section class="card design-card" aria-labelledby="calc-formulas-title">
+        <h2 id="calc-formulas-title">Kullanılan formüller ve patent kuralları</h2>
+        <div class="formula-box">
+          <div class="formula-item"><strong>1. Biot-Savart (Eksenel B<sub>z</sub>)</strong><code>B_z(z) = (μ₀ · N · I · R²) / [2 · (R² + z²)^(3/2)]</code></div>
+          <div class="formula-item"><strong>2. Wheeler (Çok Katlı Endüktans)</strong><code>L (µH) ≈ 31,6 · N² · R² / (6R + 9H + 10W)</code></div>
+          <div class="formula-item"><strong>3. Joule Kaybı &amp; İçten Kürleme (İstem 22)</strong><code>P = I_rms² · R_dc(T)  |  R_dc = ρ(T) · (2πRN / A_cu)</code></div>
+          <div class="formula-item"><strong>4. Faraday / ICNIRP &amp; Labirent Kanal</strong><code>E_rms = π · f · r · B_rms ≤ 20 mV/m  |  w_ch ≤ D / 4</code></div>
+        </div>
+      </section>
     </section>
   </main>
   <script>
@@ -476,19 +543,109 @@
     intensity.addEventListener('change', changeSettings);
     const demoScreen = byId('demo-screen');
     const designScreen = byId('design-screen');
+    const calcScreen = byId('calc-screen');
     const demoButton = byId('show-demo');
     const designButton = byId('show-design');
+    const calcButton = byId('show-calc');
 
-    function showDesign(show) {
-      demoScreen.hidden = show;
-      designScreen.hidden = !show;
-      demoButton.setAttribute('aria-pressed', String(!show));
-      designButton.setAttribute('aria-pressed', String(show));
-      if (!show) draw(elapsed);
+    function showScreen(active) {
+      demoScreen.hidden = active !== 'demo';
+      designScreen.hidden = active !== 'design';
+      calcScreen.hidden = active !== 'calc';
+      demoButton.setAttribute('aria-pressed', String(active === 'demo'));
+      designButton.setAttribute('aria-pressed', String(active === 'design'));
+      calcButton.setAttribute('aria-pressed', String(active === 'calc'));
+      if (active === 'demo') draw(elapsed);
     }
 
-    demoButton.addEventListener('click', () => showDesign(false));
-    designButton.addEventListener('click', () => showDesign(true));
+    demoButton.addEventListener('click', () => showScreen('demo'));
+    designButton.addEventListener('click', () => showScreen('design'));
+    calcButton.addEventListener('click', () => showScreen('calc'));
+
+    // Etkileşimli Bobin Hesaplayıcı (Biot-Savart, Wheeler, Joule, ICNIRP 2010, WO2024156638A1)
+    const calcInputs = {
+      n: byId('c-n'), r: byId('c-r'), h: byId('c-h'), d: byId('c-d'),
+      i: byId('c-i'), f: byId('c-f'), z: byId('c-z'), t: byId('c-t')
+    };
+    const presets = {
+      'ibia-current': { n: 200, r: 120, h: 15, d: 0.50, i: 0.091, f: 10, z: 50, t: 40 },
+      'ibia-ref':     { n: 200, r: 120, h: 15, d: 1.00, i: 0.50,  f: 10, z: 50, t: 40 },
+      'podovet':      { n: 200, r: 120, h: 15, d: 0.80, i: 1.00,  f: 3,  z: 15, t: 40 }
+    };
+    const fmt2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
+    const fmt1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    function updateCalculator() {
+      const N = Math.max(1, Number(calcInputs.n.value) || 200);
+      const R = Math.max(0.01, (Number(calcInputs.r.value) || 120) / 1000);
+      const H = Math.max(0.002, (Number(calcInputs.h.value) || 15) / 1000);
+      const d = Math.max(0.0001, (Number(calcInputs.d.value) || 0.5) / 1000);
+      const Irms = Math.max(0, Number(calcInputs.i.value) || 0);
+      const f = Math.max(0.1, Number(calcInputs.f.value) || 10);
+      const z = Math.max(0, (Number(calcInputs.z.value) || 50) / 1000);
+      const T = Number(calcInputs.t.value) || 40;
+
+      const mu0 = 4 * Math.PI * 1e-7;
+      const od = d * 1.07;
+      const pitch = od * 1.04;
+      const nz = Math.max(1, Math.floor(H / pitch));
+      const nr = Math.ceil(N / nz);
+      const W = nr * pitch;
+
+      const Lwire = 2 * Math.PI * R * N;
+      const Acu = Math.PI * (d / 2) ** 2;
+      const rhoT = 1.68e-8 * (1 + 0.00393 * (T - 20));
+      const Rdc = rhoT * Lwire / Acu;
+      const massG = Lwire * Acu * 8960 * 1000;
+      const LuH = (31.6 * N * N * R * R) / (6 * R + 9 * H + 10 * W);
+      const LmH = LuH / 1000;
+      const XL = 2 * Math.PI * f * (LmH / 1000);
+      const Z = Math.hypot(Rdc, XL);
+      const Vrms = Irms * Z;
+      const Vpeak = Vrms * Math.SQRT2;
+      const P = Irms * Irms * Rdc;
+
+      const Bz_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + z * z, 1.5));
+      const Bz_rms_mT = Bz_per_A * Irms * 1000;
+      const Bz_peak_mT = Bz_rms_mT * Math.SQRT2;
+      const Bz15_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + 0.15 * 0.15, 1.5));
+      const Bz15_peak_uT = Bz15_per_A * Irms * Math.SQRT2 * 1e6;
+
+      // ICNIRP 2010 General Public Reference Level (1-100 Hz)
+      const B_icnirp_mT = f <= 8 ? 40 / (f * f) : (f <= 25 ? 5 / f : 0.2);
+      const E_ind_mVm = Math.PI * f * 0.085 * (Bz_rms_mT / 1000) * 1000;
+
+      const fmtB = mT => mT < 1 ? `${fmt1.format(mT * 1000)} µT` : `${fmt2.format(mT)} mT`;
+      byId('out-bz').textContent = `${fmtB(Bz_rms_mT)} RMS / ${fmtB(Bz_peak_mT)} tepe`;
+      byId('out-bz15').textContent = `${fmt1.format(Bz15_peak_uT)} µT tepe`;
+      byId('out-rl').textContent = `${fmt2.format(Rdc)} Ω · ${fmt2.format(LmH)} mH`;
+      byId('out-zv').textContent = `${fmt2.format(Z)} Ω · ${fmt2.format(Vrms)} V RMS (${fmt2.format(Vpeak)} V tepe)`;
+      byId('out-wm').textContent = `${fmt1.format(Lwire)} m · ${formatValue.format(massG)} g (W=${fmt1.format(W * 1000)} mm)`;
+      byId('out-p').textContent = `${fmt2.format(P)} W`;
+      byId('out-cool').textContent = P <= 2 ? 'Fansız alt labirent hava yeterli' : (P <= 6 ? 'Geniş labirent / düşük devirli hava' : 'Aktif fan veya sıvı soğutma gerekir');
+      const DbodyMm = (2 * R + W) * 1000 + 10;
+      byId('out-stack').textContent = `${fmt1.format(H * 1000 + 7)} mm alt montaj · w_ch ≤ ${formatValue.format(DbodyMm / 4)} mm`;
+      byId('out-icnirp').textContent = `${fmt2.format(B_icnirp_mT)} mT RMS (@ ${fmt1.format(f)} Hz)`;
+      byId('out-eind').textContent = `${fmt2.format(E_ind_mVm)} mV/m`;
+
+      const badge = byId('out-badge');
+      const safe = Bz_rms_mT <= B_icnirp_mT && E_ind_mVm <= 20;
+      badge.className = `badge ${safe ? 'ok' : 'warn'}`;
+      badge.textContent = safe
+        ? `ICNIRP 2010 sınırları içinde (${fmt1.format(B_icnirp_mT / Math.max(1e-6, Bz_rms_mT))}× B payı)`
+        : 'Dikkat: ICNIRP 2010 genel halk sınırını aşıyor (akımı azaltın)';
+    }
+
+    Object.values(calcInputs).forEach(el => el.addEventListener('input', updateCalculator));
+    document.querySelectorAll('[data-preset]').forEach(btn => {
+      btn.addEventListener('click', () => {
+        const p = presets[btn.dataset.preset];
+        if (!p) return;
+        Object.entries(p).forEach(([k, v]) => { calcInputs[k].value = v; });
+        updateCalculator();
+      });
+    });
+    updateCalculator();
     const shareButton = byId('share-app');
     const shareFeedback = byId('share-feedback');
     const shareStatus = byId('share-status');
