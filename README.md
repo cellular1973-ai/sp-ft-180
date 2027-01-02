@@ -59,7 +59,7 @@ Coil200N×15H×120R: yastık altında da kullanılabilen çok katlı dairesel bo
 | Beyin merkezinde (bobinden 15 cm) | 233 µT/A; ensede (6 cm) 694 µT/A; bobin merkezinde 1045 µT/A |
 | 30 µT için | ≈ 130 mA, 0,11 W |
 
-En fazla 0,8 A (≈ 4 W ısı); yastık içinde yüksek akımda uzun süre kullanmayın. Kartta akım ölçme direnci 50 mΩ olmalıdır. Alan değerleri Biot-Savart hesabındandır.
+En fazla 0,8 A (≈ 4 W ısı); 100 Hz sinüste 12 V besleme ≈ 0,57 A verebilir; yastık içinde yüksek akımda uzun süre kullanmayın. Kartta akım ölçme direnci 50 mΩ olmalıdır. Alan değerleri Biot-Savart hesabındandır.
 
 ## Sürücü kutusu
 

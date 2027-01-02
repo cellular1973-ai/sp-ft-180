@@ -159,6 +159,7 @@ dialog ul { padding-left: 18px; margin: 0 0 14px; font-size: 15px; }
         <div class="stat"><div class="k">dB/dt</div><div class="v" id="sDb">—</div></div>
       </div>
       <div class="msg bad" id="fault" hidden></div>
+      <div class="msg warn" id="limit" hidden></div>
     </section>
   </div>
 
@@ -442,6 +443,7 @@ $("btnConnect").onclick = async () => {
     staCh = await svc.getCharacteristic(STA);
     await staCh.startNotifications().catch(() => {});   // bildirim kisa gelebilir; her bildirimde tam degeri okuyoruz
     staCh.addEventListener("characteristicvaluechanged", readStatus);
+    demo = null; $("limit").hidden = true;            // demo acikken baglanilirsa komutlar cihaza gitsin
     setCoil(dev.name);
     setConn(true, dev.name || "Bağlı");
     await pushAll();
@@ -452,6 +454,22 @@ $("btnConnect").onclick = async () => {
 };
 
 // ---- demo: cihaz yokken firmware davranisini taklit eder
+// Koprunun bu bobine verebilecegi en yuksek akim (mA); firmware'deki gerilim siniri (D_MAX, edgeV, pulseV, olcum penceresi) ile ayni.
+function driveLimit(s) {
+  const v = 0.95 * s.vin;
+  if (s.mode === "sinus") return 1000 * v / Math.hypot(C.R, 2 * Math.PI * s.f * C.L);
+  const period = 1 / s.f, ticks = Math.round(period / T_RISE);
+  const width = s.mode === "schumann" ? 5e-4 : period * s.duty / 100;
+  const n = Math.max(4, Math.min(Math.round(width / T_RISE), Math.floor(ticks / 2)));
+  const edge = Math.min(C.L * s.iset / 1000 / T_RISE, 0.4 * v), top = v - edge, decay = Math.exp(-T_RISE * C.R / C.L);
+  let i = 0, sum = 0, count = 0;
+  for (let k = 0; k < 3 * ticks; k++) {        // ucuncu periyotta kararli
+    const p = k % ticks, u = p === 0 ? edge + top / 2 : p < n - 1 ? top : p === n - 1 ? top / 2 - edge : 0;
+    if (k >= 2 * ticks && p >= n >> 1 && p <= n - 2) { sum += i; count++; }
+    i = i * decay + u / C.R * (1 - decay);
+  }
+  return 1000 * sum / count;
+}
 $("btnDemo").onclick = () => {
   demo = {
     s: { on: false, mode: st.mode, f: st.f, duty: st.duty, iset: +$("amp").value, ia: 0, va: 0, ph: 0,
@@ -491,8 +509,10 @@ $("btnDemo").onclick = () => {
       }
       if (s.on && now >= this.end) s.on = false;
       if (!s.on) s.uyku = false;
-      const n = () => s.iset * (0.99 + Math.random() * 0.02);
-      s.ia = s.on ? n() : 0;
+      const limit = driveLimit(s), limited = s.on && limit < s.iset;
+      s.ia = s.on ? Math.min(s.iset, limit) * (0.99 + Math.random() * 0.02) : 0;
+      $("limit").hidden = !limited;
+      if (limited) $("limit").textContent = `12 V besleme bu sinyalde en çok ≈ ${Math.round(limit / 10) * 10} mA verebilir; seçilen ${Math.round(s.iset)} mA'ya ulaşılamaz.`;
       const z = Math.hypot(C.R, 2 * Math.PI * s.f * C.L);   // sinus: V = I |Z|, akim gerilimden geri
       s.va = s.ia * (s.mode === "sinus" ? z : C.R); s.ph = -Math.atan2(2 * Math.PI * s.f * C.L, C.R) * 57.3;
       s.left = s.on ? Math.round((this.end - now) / 1000) : 0;
