@@ -148,7 +148,7 @@
     <section class="setup card" aria-labelledby="setup-title">
       <div>
         <h2 id="setup-title">Seans ayarları</h2>
-        <p class="setting-note muted" id="setting-note">Bobin ekseninde, 15 cm’de tam şiddet hedefi 30 µT.</p>
+        <p class="setting-note muted" id="setting-note">Bobin ekseninde, üst yüzden 15 cm’de tam şiddet hedefi 30 µT.</p>
       </div>
       <div class="setup-controls">
         <label for="program">Program
@@ -188,7 +188,7 @@
         <dl class="metrics">
           <div class="metric"><dt>Frekans (sinüs)</dt><dd id="frequency">—</dd><span class="metric-sub" id="freq-sub">10 → 3 Hz rampa</span></div>
           <div class="metric"><dt>Eksende 15 cm’de tepe alan</dt><dd id="field">0 µT</dd><span class="metric-sub" id="scalp-field">5 cm ≈ 0 µT tepe</span></div>
-          <div class="metric"><dt>Tepe akım</dt><dd id="current">0 mA</dd><span class="metric-sub" id="power-est">Ø0,5 mm ≈ 0 W</span></div>
+          <div class="metric"><dt>Tepe akım</dt><dd id="current">0 mA</dd><span class="metric-sub" id="power-est">Bakır kaybı ≈ 0,00 W</span></div>
         </dl>
         <h2 id="profile-title">30 dakikalık profil</h2>
         <div class="legends"><span class="legend">Frekans (3–10 Hz)</span><span class="legend field">Alan (0–30 µT)</span></div>
@@ -231,17 +231,17 @@
         <section class="card design-card" aria-labelledby="modeled-title">
           <h2 id="modeled-title">Ortak bobin ve kaset taslağı</h2>
           <p class="muted">İBİA ve Podo Vet ortak alt montajı: <strong>15 mm</strong> bobin yüksekliği (<code>15H</code>) + <strong>3,5 mm</strong> alt/üst vakum döküm yalıtkan + <strong>3,5 mm</strong> alt labirent hava kanalı = <strong>22 mm</strong> alt montaj (dış kaset <strong>27,5 mm</strong>).</p>
-          <p class="muted">Ø1,00 mm referans modelinde 0,50 A RMS (0,71 A tepe) koşulunda eksen alanı 50 mm’de 0,41 mT RMS, 70 mm’de 0,34 mT RMS’dir. Demo %100 (129 mA tepe / 91 mA RMS) koşulunda 50 mm’de ≈106 µT tepe (75 µT RMS) elde edilir.</p>
+          <p class="muted">Ø1,00 mm referans modelinde 0,50 A RMS (0,71 A tepe) koşulunda hesaplanan eksen alanı, bobin üst yüzünden 50 mm’de 0,38 mT RMS, 70 mm’de 0,31 mT RMS’dir. Katalogdaki 0,41 ve 0,34 mT değerleri bobinin orta düzleminden ölçülen mesafeler içindir. Demo %100 (129 mA tepe / 91 mA RMS) koşulunda üst yüzden 50 mm’de ≈99 µT tepe (70 µT RMS) hesaplanır.</p>
         </section>
       </div>
       <section class="card design-card" aria-labelledby="variants-title">
         <h2 id="variants-title">Tel çapları karşılaştırması (Coil200N×15H×120R)</h2>
-        <p class="muted" id="variants-note">Mevcut Ø0,50 mm bobin ile alternatif tel çaplarının 40 °C direnç, kütle ve iki farklı akım rejimindeki (demo 129 mA tepe vs. yüksek 0,50 A RMS) bakır kaybı karşılaştırması.</p>
+        <p class="muted" id="variants-note">Mevcut Ø0,50 mm bobin ile alternatif tel çaplarının 40 °C direnç, kütle ve iki farklı akım rejimindeki (demo 129 mA tepe vs. yüksek 0,50 A RMS) bakır kaybı karşılaştırması. Ölçülen ≈13 Ω için sıcaklık kaydedilmedi; tablo 40 °C hesabını kullanır.</p>
         <div class="design-table-wrap" role="region" aria-labelledby="variants-title" tabindex="0">
           <table class="design-table" aria-describedby="variants-note">
             <thead><tr><th scope="col">Bakır çapı</th><th scope="col">Direnç, 40 °C</th><th scope="col">Endüktans</th><th scope="col">Bakır kütlesi</th><th scope="col">Kayıp (129 mA tepe)</th><th scope="col">Kayıp (0,50 A RMS)</th></tr></thead>
             <tbody>
-              <tr class="is-current"><th scope="row">Ø0,50 mm (mevcut)</th><td>≈13 Ω</td><td>≈24 mH</td><td>≈265 g</td><td>0,11 W</td><td>3,25 W</td></tr>
+              <tr class="is-current"><th scope="row">Ø0,50 mm (mevcut)</th><td>13,9 Ω (hesap)</td><td>≈24 mH (ölçüm)</td><td>≈265 g</td><td>0,12 W</td><td>3,48 W</td></tr>
               <tr><th scope="row">Ø0,80 mm</th><td>5,44 Ω</td><td>18,74 mH</td><td>679 g</td><td>0,05 W</td><td>1,36 W</td></tr>
               <tr><th scope="row">Ø1,00 mm</th><td>3,47 Ω</td><td>17,84 mH</td><td>1.058 g</td><td>0,03 W</td><td>0,87 W</td></tr>
               <tr><th scope="row">Ø1,20 mm</th><td>2,42 Ω</td><td>16,43 mH</td><td>1.528 g</td><td>0,02 W</td><td>0,61 W</td></tr>
@@ -255,15 +255,19 @@
           <h2 id="refs-title">Patent ve klinik referanslar</h2>
           <ul class="design-list">
             <li><strong><a class="ref-link" href="https://patents.google.com/patent/WO2024156638A1/en" target="_blank" rel="noopener">WO2024156638A1</a> (Zimmer MedizinSysteme):</strong> Kalıplanmış yalıtkan gövde ve alt labirent soğutma kanalı mimarisinin yastık altı fansız hava soğutmasına uyarlanması.</li>
-            <li><strong><a class="ref-link" href="https://pmc.ncbi.nlm.nih.gov/articles/PMC10307909/" target="_blank" rel="noopener">PMC10307909</a> (Liao et al., 2023 · n=153 RCT):</strong> 1 Hz darbeli SuMian (PMTS) çalışmasında bildirilen ısı (%5,9–%11,8) ve cilt/dermatit (%7,4–%16,2) şikâyetlerine karşı &lt;2 °C termal tasarım, ISO 10993-10 biyouyumlu kılıf, uyku başlangıcında otomatik kesme, çift kör termal Sham (B=0) ve PSG/EEG uyumlu sıfır-EMI lineer sürücü.</li>
+            <li><strong><a class="ref-link" href="https://doi.org/10.30773/pi.2022.0362" target="_blank" rel="noopener">Liao ve ark., 2023</a> (PMC10307909 · n=153, çift kör, sham kontrollü):</strong> Baş altına konan, 1 Hz darbeli ve uykuya dalınca duran PMTS cihazı incelendi. Isı şikâyeti cihaz grubunda %5,9, sham grubunda %11,8; alerji/temas dermatiti %7,4 ve %2,9; cilt kuruluğu iki grupta da %16,2 bildirildi.</li>
+            <li><strong>Bu ürüne aktarılamaz:</strong> Çalışmanın cihazı ve dalga biçimi farklıdır. Sonuçları, buradaki 10→3 Hz sinüs profilinin etkisini veya güvenliğini göstermez.</li>
           </ul>
         </section>
         <section class="card design-card" aria-labelledby="safety-title">
-          <h2 id="safety-title">Güvenlik sınırları ve dışlama kriterleri</h2>
+          <h2 id="safety-title">Güvenlik hedefleri ve dışlama kriterleri</h2>
+          <p class="muted setting-note">Aşağıdaki koruma ve malzeme özellikleri tasarım hedefidir; prototipte doğrulanmamıştır.</p>
           <ul class="design-list">
-            <li><strong>ICNIRP 2010 (10 Hz Genel Halk):</strong> ≤0,50 mT RMS sınırının altında (demo %100’de 5 cm’de ≈0,075 mT RMS; CNS E<sub>rms</sub> &lt; 1,2 mV/m).</li>
-            <li><strong>IEC 60601-1 Termal &amp; Elektriksel:</strong> SELV &lt;24 V DC (2×MOPP adaptör), temas yüzeyi ≤41 °C, 2× yedekli 10 kΩ NTC + 45 °C seri termal sigorta, seans sonu donanımsal röle kesmesi.</li>
-            <li><strong>Dışlama kriterleri (PMC10307909):</strong> Epilepsi öyküsü, implante metal/mıknatıs veya aktif implant (kalp pili, koklear implant, DBS), gebelik, tedavi edilmemiş ağır OSAS (AHI &gt; 15) veya PLMS (&gt; 15), 18 yaş altı / 65 yaş üstü.</li>
+            <li><strong>ICNIRP 2010 (10 Hz Genel Halk):</strong> B referans düzeyi 0,50 mT RMS, baş MSS dokusunda E sınırı 10 mV/m RMS. Demo %100 hesabı: üst yüzden 1 cm’de en yüksek ≈0,23 mT, 5 cm’de eksende ≈0,07 mT RMS. Ölçümle doğrulanmadı.</li>
+            <li><strong>Tasarım hedefi · termal ve elektriksel (IEC 60601-1):</strong> SELV &lt;24 V DC (2×MOPP adaptör), temas yüzeyi ≤41 °C, 2× yedekli 10 kΩ NTC + 45 °C seri termal sigorta, seans sonu donanımsal röle kesmesi.</li>
+            <li><strong>Tasarım hedefi · malzeme ve çalışma:</strong> &lt;2 °C sıcaklık artışı, ISO 10993-10’a göre değerlendirilmiş kılıf, uyku başlangıcında otomatik kesme, sham modu ve PSG/EEG ile uyumlu düşük girişimli sürücü.</li>
+            <li><strong>Liao ve ark. çalışmasında dışlananlar:</strong> Epilepsi öyküsü, metal veya mıknatıs implantı, gebelik, tedavi edilmemiş uyku apnesi (AHI &gt; 15), PLMS indeksi &gt; 15; çalışma 18–65 yaşla sınırlıydı.</li>
+            <li><strong>Projenin ek dışlaması:</strong> Kalp pili, koklear implant ve DBS gibi aktif implantlar.</li>
           </ul>
         </section>
       </div>
@@ -282,9 +286,10 @@
           <label for="c-r">Ortalama yarıçap R (mm)<input id="c-r" type="number" min="15" max="300" step="5" value="120"></label>
           <label for="c-h">Sargı yüksekliği H (mm)<input id="c-h" type="number" min="2" max="100" step="1" value="15"></label>
           <label for="c-d">Bakır tel çapı d (mm)<input id="c-d" type="number" min="0.2" max="3.0" step="0.05" value="0.50"></label>
-          <label for="c-i">Bobin akımı I<sub>rms</sub> (A)<input id="c-i" type="number" min="0.01" max="10" step="0.01" value="0.091"></label>
+          <label for="c-i"><span>Bobin akımı I<sub>rms</sub> (A)</span><input id="c-i" type="number" min="0.01" max="10" step="0.01" value="0.091"></label>
           <label for="c-f">Frekans f (Hz)<input id="c-f" type="number" min="0.5" max="100" step="0.5" value="10"></label>
-          <label for="c-z">Hedef mesafe z (mm)<input id="c-z" type="number" min="5" max="300" step="5" value="50"></label>
+          <label for="c-z">Üst yüzden hedef mesafe z (mm)<input id="c-z" type="number" min="5" max="300" step="5" value="50"></label>
+          <label for="c-g">Üst yüzden en yakın temas g (mm)<input id="c-g" type="number" min="1" max="100" step="1" value="10"></label>
           <label for="c-t">Sargı sıcaklığı T (°C)<input id="c-t" type="number" min="15" max="85" step="5" value="40"></label>
         </div>
       </div>
@@ -293,7 +298,7 @@
           <h2 id="calc-em-title">Manyetik alan ve elektriksel çıktı</h2>
           <dl class="design-values">
             <div><dt>Hedef mesafede B<sub>z</sub> (RMS / tepe)</dt><dd id="out-bz">—</dd></div>
-            <div><dt>15 cm referans B<sub>z</sub> (tepe)</dt><dd id="out-bz15">—</dd></div>
+            <div><dt>Üst yüzden 15 cm’de B<sub>z</sub> (tepe)</dt><dd id="out-bz15">—</dd></div>
             <div><dt>DC direnç R<sub>dc</sub>(T) &amp; Endüktans L</dt><dd id="out-rl">—</dd></div>
             <div><dt>Empedans |Z(f)| &amp; Sürücü gerilimi</dt><dd id="out-zv">—</dd></div>
             <div><dt>Tel uzunluğu &amp; Bakır kütlesi</dt><dd id="out-wm">—</dd></div>
@@ -305,19 +310,21 @@
             <div><dt>Bakır ısı kaybı P = I<sub>rms</sub>²·R</dt><dd id="out-p">—</dd></div>
             <div><dt>Soğutma önerisi (alt labirent)</dt><dd id="out-cool">—</dd></div>
             <div><dt>Kaset istifi (H + 7 mm / maks kanal w)</dt><dd id="out-stack">—</dd></div>
-            <div><dt>ICNIRP 2010 B<sub>rms</sub> limiti (f)</dt><dd id="out-icnirp">—</dd></div>
-            <div><dt>İndüklenen E<sub>rms</sub> (r=85 mm, sınır 20 mV/m)</dt><dd id="out-eind">—</dd></div>
+            <div><dt>Temas düzleminde en yüksek B<sub>rms</sub></dt><dd id="out-bmax">—</dd></div>
+            <div><dt>ICNIRP 2010 B<sub>rms</sub> referans düzeyi (f)</dt><dd id="out-icnirp">—</dd></div>
+            <div><dt>Tahmini E<sub>rms</sub> (r=85 mm) / baş MSS sınırı</dt><dd id="out-eind">—</dd></div>
           </dl>
-          <span id="out-badge" class="badge ok">ICNIRP 2010 sınırları içinde</span>
+          <span id="out-badge" class="badge ok">—</span>
+          <p class="muted setting-note">Ön hesap, güvenlik onayı değildir. Karşılaştırma en yakın temas düzlemindeki en yüksek alanla yapılır; g değeri varsayımdır, kasete göre girin. Bobine birkaç santimetre uzaklıkta ICNIRP, indüklenen alanın dozimetriyle belirlenmesini ister.</p>
         </section>
       </div>
       <section class="card design-card" aria-labelledby="calc-formulas-title">
         <h2 id="calc-formulas-title">Kullanılan formüller ve patent kuralları</h2>
         <div class="formula-box">
-          <div class="formula-item"><strong>1. Biot-Savart (Eksenel B<sub>z</sub>)</strong><code>B_z(z) = (μ₀ · N · I · R²) / [2 · (R² + z²)^(3/2)]</code></div>
+          <div class="formula-item"><strong>1. Biot-Savart (Eksenel B<sub>z</sub>)</strong><code>B_z(z) = (μ₀ · N · I · R²) / [2 · (R² + (z + H/2)²)^(3/2)]</code></div>
           <div class="formula-item"><strong>2. Wheeler (Çok Katlı Endüktans)</strong><code>L (µH) ≈ 31,6 · N² · R² / (6R + 9H + 10W)</code></div>
           <div class="formula-item"><strong>3. Joule Kaybı &amp; İçten Kürleme (İstem 22)</strong><code>P = I_rms² · R_dc(T)  |  R_dc = ρ(T) · (2πRN / A_cu)</code></div>
-          <div class="formula-item"><strong>4. Faraday / ICNIRP &amp; Labirent Kanal</strong><code>E_rms = π · f · r · B_rms ≤ 20 mV/m  |  w_ch ≤ D / 4</code></div>
+          <div class="formula-item"><strong>4. Faraday / ICNIRP &amp; Labirent Kanal</strong><code>E_rms = π · f · r · B_rms ≤ 100/f mV/m (1–10 Hz), 10 mV/m (10–25 Hz), 0,4·f mV/m (25 Hz üstü)  |  w_ch ≤ D / 4</code></div>
         </div>
       </section>
     </section>
@@ -331,9 +338,10 @@
     const preferencesKey = 'coil200-uyku-v1';
     const ramp = 60;
     const fullField = 30;
-    const fieldPerAmp = 233.4;
-    const scalpFieldPerAmp = 824.0;
-    const measuredCoilOhms = 13.0;
+    // Mesafeler bobinin üst yüzünden ölçülür (firmware bobin.h ile aynı referans).
+    const fieldPerAmp = 233.4; // 150 mm
+    const scalpFieldPerAmp = 768.0; // 50 mm
+    const coilOhms40C = 13.9; // Ø0,5 mm, 40 °C hesabı
     const stages = ['Açılış', 'Frekans geçişi', 'Sabit 3 Hz', 'Kapanış'];
 
     function profileAt(t, total, intensity) {
@@ -398,7 +406,7 @@
       const target15 = fullField * settings.intensity / 100;
       const target5 = target15 * (scalpFieldPerAmp / fieldPerAmp);
       const target5Rms = target5 / Math.SQRT2;
-      byId('setting-note').textContent = `Bobin ekseninde, 15 cm’de seçilen sinüs tepe hedefi ${formatHz.format(target15)} µT (kafa derisi 5 cm ≈ ${formatValue.format(target5)} µT tepe · ${formatValue.format(target5Rms)} µT RMS).`;
+      byId('setting-note').textContent = `Bobin ekseninde, üst yüzden 15 cm’de seçilen sinüs tepe hedefi ${formatHz.format(target15)} µT (üst yüzden 5 cm’de ≈ ${formatValue.format(target5)} µT tepe · ${formatValue.format(target5Rms)} µT RMS).`;
       byId('progress').max = total;
       byId('profile-title').textContent = `${minutes} dakikalık profil`;
       const axis = minutes === 20 ? [0, 5, 10, 15, 20] : [0, 10, 20, 30];
@@ -466,9 +474,9 @@
       byId('current').textContent = `${formatValue.format(active ? profile.current : 0)} mA`;
       const scalpPeak = active ? profile.field * (scalpFieldPerAmp / fieldPerAmp) : 0;
       const currentRmsA = active ? (profile.current / 1000) / Math.SQRT2 : 0;
-      const powerW = currentRmsA * currentRmsA * measuredCoilOhms;
+      const powerW = currentRmsA * currentRmsA * coilOhms40C;
       byId('scalp-field').textContent = `5 cm ≈ ${formatValue.format(scalpPeak)} µT tepe`;
-      byId('power-est').textContent = `Ø0,5 mm ≈ ${powerW.toFixed(2).replace('.', ',')} W`;
+      byId('power-est').textContent = `Bakır kaybı ≈ ${powerW.toFixed(2).replace('.', ',')} W`;
       const statuses = { idle: 'Demo hazır', running: stages[profile.stage], paused: 'Demo duraklatıldı', done: 'Demo tamamlandı' };
       const status = byId('status');
       if (status.textContent !== statuses[state]) status.textContent = statuses[state];
@@ -565,15 +573,55 @@
     // Etkileşimli Bobin Hesaplayıcı (Biot-Savart, Wheeler, Joule, ICNIRP 2010, WO2024156638A1)
     const calcInputs = {
       n: byId('c-n'), r: byId('c-r'), h: byId('c-h'), d: byId('c-d'),
-      i: byId('c-i'), f: byId('c-f'), z: byId('c-z'), t: byId('c-t')
+      i: byId('c-i'), f: byId('c-f'), z: byId('c-z'), t: byId('c-t'), g: byId('c-g')
     };
     const presets = {
-      'ibia-current': { n: 200, r: 120, h: 15, d: 0.50, i: 0.091, f: 10, z: 50, t: 40 },
-      'ibia-ref':     { n: 200, r: 120, h: 15, d: 1.00, i: 0.50,  f: 10, z: 50, t: 40 },
-      'podovet':      { n: 200, r: 120, h: 15, d: 0.80, i: 1.00,  f: 3,  z: 15, t: 40 }
+      'ibia-current': { n: 200, r: 120, h: 15, d: 0.50, i: 0.091, f: 10, z: 50, t: 40, g: 10 },
+      'ibia-ref':     { n: 200, r: 120, h: 15, d: 1.00, i: 0.50,  f: 10, z: 50, t: 40, g: 10 },
+      'podovet':      { n: 200, r: 120, h: 15, d: 0.80, i: 1.00,  f: 3,  z: 15, t: 40, g: 10 }
     };
     const fmt2 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 2, maximumFractionDigits: 2 });
     const fmt1 = new Intl.NumberFormat('tr-TR', { minimumFractionDigits: 1, maximumFractionDigits: 1 });
+
+    // Tek çemberin alanı, µT / amper-tur (eliptik integraller, AGM yöntemi).
+    function loopField(a, r, z) {
+      const alpha = (a + r) ** 2 + z * z;
+      const beta = (a - r) ** 2 + z * z;
+      const k2 = 1 - beta / alpha;
+      let x = 1, y = Math.sqrt(1 - k2), c = Math.sqrt(k2), sum = k2 / 2, p = 1;
+      for (let n = 0; n < 30 && Math.abs(c) > 1e-10; n++) {
+        const mean = (x + y) / 2;
+        c = (x - y) / 2;
+        y = Math.sqrt(x * y);
+        x = mean;
+        sum += p * c * c;
+        p *= 2;
+      }
+      const K = Math.PI / 2 / x;
+      const E = K * (1 - sum);
+      const q = 0.2 / Math.sqrt(alpha);
+      const bz = q * (K + (a * a - r * r - z * z) / beta * E);
+      const br = r < 1e-9 ? 0 : q * z / r * (-K + (a * a + r * r + z * z) / beta * E);
+      return [bz, br];
+    }
+
+    // Üst yüzden gap uzaklıktaki düzlemde, sargı yakını dahil en yüksek |B| (mT / A).
+    function maxContactField(N, R, H, W, gap) {
+      const inner = Math.max(0.001, R - W / 2);
+      const width = R + W / 2 - inner;
+      let max = 0;
+      for (let i = 0; i <= 80; i++) {
+        const r = (R + W) * i / 80;
+        let bz = 0, br = 0;
+        for (let u = 0; u < 8; u++) for (let v = 0; v < 8; v++) {
+          const b = loopField(inner + width * (u + 0.5) / 8, r, gap + H * (v + 0.5) / 8);
+          bz += b[0];
+          br += b[1];
+        }
+        max = Math.max(max, Math.hypot(bz, br) * N / 64000);
+      }
+      return max;
+    }
 
     function updateCalculator() {
       const N = Math.max(1, Number(calcInputs.n.value) || 200);
@@ -583,6 +631,7 @@
       const Irms = Math.max(0, Number(calcInputs.i.value) || 0);
       const f = Math.max(0.1, Number(calcInputs.f.value) || 10);
       const z = Math.max(0, (Number(calcInputs.z.value) || 50) / 1000);
+      const gap = Math.max(0.001, (Number(calcInputs.g.value) || 10) / 1000);
       const T = Number(calcInputs.t.value) || 40;
 
       const mu0 = 4 * Math.PI * 1e-7;
@@ -605,15 +654,19 @@
       const Vpeak = Vrms * Math.SQRT2;
       const P = Irms * Irms * Rdc;
 
-      const Bz_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + z * z, 1.5));
+      const zc = z + H / 2; // orta düzlemden mesafe
+      const Bz_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + zc * zc, 1.5));
       const Bz_rms_mT = Bz_per_A * Irms * 1000;
       const Bz_peak_mT = Bz_rms_mT * Math.SQRT2;
-      const Bz15_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + 0.15 * 0.15, 1.5));
+      const Bz15_per_A = (mu0 * N * R * R) / (2 * Math.pow(R * R + (0.15 + H / 2) ** 2, 1.5));
       const Bz15_peak_uT = Bz15_per_A * Irms * Math.SQRT2 * 1e6;
 
       // ICNIRP 2010 General Public Reference Level (1-100 Hz)
       const B_icnirp_mT = f <= 8 ? 40 / (f * f) : (f <= 25 ? 5 / f : 0.2);
-      const E_ind_mVm = Math.PI * f * 0.085 * (Bz_rms_mT / 1000) * 1000;
+      // ICNIRP 2010 Tablo 2, genel halk, baş MSS dokusu (V/m RMS → mV/m)
+      const E_icnirp_mVm = f <= 10 ? 100 / f : (f <= 25 ? 10 : 0.4 * f);
+      const Bmax_rms_mT = maxContactField(N, R, H, W, gap) * Irms;
+      const E_ind_mVm = Math.PI * f * 0.085 * Bmax_rms_mT;
 
       const fmtB = mT => mT < 1 ? `${fmt1.format(mT * 1000)} µT` : `${fmt2.format(mT)} mT`;
       byId('out-bz').textContent = `${fmtB(Bz_rms_mT)} RMS / ${fmtB(Bz_peak_mT)} tepe`;
@@ -625,15 +678,19 @@
       byId('out-cool').textContent = P <= 2 ? 'Fansız alt labirent hava yeterli' : (P <= 6 ? 'Geniş labirent / düşük devirli hava' : 'Aktif fan veya sıvı soğutma gerekir');
       const DbodyMm = (2 * R + W) * 1000 + 10;
       byId('out-stack').textContent = `${fmt1.format(H * 1000 + 7)} mm alt montaj · w_ch ≤ ${formatValue.format(DbodyMm / 4)} mm`;
+      byId('out-bmax').textContent = `${fmtB(Bmax_rms_mT)} RMS (g = ${fmt1.format(gap * 1000)} mm)`;
       byId('out-icnirp').textContent = `${fmt2.format(B_icnirp_mT)} mT RMS (@ ${fmt1.format(f)} Hz)`;
-      byId('out-eind').textContent = `${fmt2.format(E_ind_mVm)} mV/m`;
+      byId('out-eind').textContent = `${fmt2.format(E_ind_mVm)} / ${fmt1.format(E_icnirp_mVm)} mV/m`;
 
       const badge = byId('out-badge');
-      const safe = Bz_rms_mT <= B_icnirp_mT && E_ind_mVm <= 20;
-      badge.className = `badge ${safe ? 'ok' : 'warn'}`;
-      badge.textContent = safe
-        ? `ICNIRP 2010 sınırları içinde (${fmt1.format(B_icnirp_mT / Math.max(1e-6, Bz_rms_mT))}× B payı)`
-        : 'Dikkat: ICNIRP 2010 genel halk sınırını aşıyor (akımı azaltın)';
+      const withinB = Bmax_rms_mT <= B_icnirp_mT;
+      const withinE = E_ind_mVm <= E_icnirp_mVm;
+      badge.className = `badge ${withinB && withinE ? 'ok' : 'warn'}`;
+      badge.textContent = !withinE
+        ? 'Dikkat: tahmini E, ICNIRP 2010 temel sınırını aşıyor'
+        : !withinB
+          ? 'Dikkat: temas noktasında B referans düzeyi aşılıyor; dozimetri gerekir'
+          : `Temas noktasında B referans düzeyinin altında (${fmt1.format(B_icnirp_mT / Math.max(1e-6, Bmax_rms_mT))}× pay)`;
     }
 
     Object.values(calcInputs).forEach(el => el.addEventListener('input', updateCalculator));
