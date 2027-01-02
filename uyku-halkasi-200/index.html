@@ -7,6 +7,16 @@
   <link rel="canonical" href="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/">
   <meta name="theme-color" content="#0d1423">
   <title>İBİA Uyku Halkası 200</title>
+  <meta property="og:type" content="website">
+  <meta property="og:locale" content="tr_TR">
+  <meta property="og:title" content="İBİA Uyku Halkası 200">
+  <meta property="og:description" content="Yastık altı PEMF modülü prototipi: uyku profili demosu, kasetli tasarım ve bobin hesaplayıcı.">
+  <meta property="og:url" content="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/">
+  <meta property="og:image" content="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/coil200_paylasim.jpg">
+  <meta property="og:image:width" content="1200">
+  <meta property="og:image:height" content="630">
+  <meta property="og:image:alt" content="Kasetli yastık konseptinin katman çizimi">
+  <meta name="twitter:card" content="summary_large_image">
   <style>
     :root {
       color-scheme: dark;
@@ -111,10 +121,27 @@
     .notes { margin-top: 18px; font-size: .86rem; }
     .notes p + p { margin-top: 5px; }
     @media (max-width: 735px) { .hero, .layout { grid-template-columns: 1fr; } }
+    .proto-note { margin: -4px 0 14px; font-size: .85rem; color: #fcd34d; }
+    @media (max-width: 735px) {
+      main { padding-top: 18px; }
+      .hero { gap: 12px; margin-bottom: 14px; }
+      .hero > .hero-photo img { aspect-ratio: 3 / 1; object-fit: cover; object-position: 50% 62%; }
+      .hero > .hero-photo figcaption { padding: 4px 10px; font-size: .7rem; }
+      .intro { margin-top: 6px; font-size: .92rem; }
+      .subtitle { margin-top: 6px; }
+      .time { margin-top: 8px; }
+      .progress { margin: 10px 0 12px; }
+      #demo-screen:not([hidden]) { display: flex; flex-direction: column; }
+      #demo-screen { gap: 15px; }
+      #demo-screen .layout { display: contents; }
+      #demo-screen .setup { margin-bottom: 0; }
+      #demo-screen .session { order: -1; }
+    }
     @media (max-width: 640px) { .setup { grid-template-columns: 1fr; gap: 14px; } }
     @media (max-width: 540px) {
-      .screen-nav button { flex: 1; min-height: 48px; }
-      .screen-nav .share-button { flex: 1 0 100%; margin-left: 0; }
+      .screen-nav { gap: 6px; margin-bottom: 10px; }
+      .screen-nav button { flex: 1; min-height: 48px; padding: 4px 6px; font-size: .86rem; line-height: 1.25; }
+      .screen-nav .share-button { flex: 0 0 auto; margin-left: 0; }
       .controls button { flex: 1 1 auto; min-height: 48px; }
       .design-table-wrap { overscroll-behavior-inline: contain; }
     }
@@ -141,8 +168,9 @@
       <button id="show-demo" type="button" aria-controls="demo-screen" aria-pressed="true">Uyku Demosu</button>
       <button id="show-design" type="button" aria-controls="design-screen" aria-pressed="false">Kasetli Tasarım</button>
       <button id="show-calc" type="button" aria-controls="calc-screen" aria-pressed="false">Bobin Hesaplayıcı</button>
-      <button id="share-app" class="share-button" type="button" hidden>Bağlantıyı paylaş</button>
+      <button id="share-app" class="share-button" type="button" aria-label="Bağlantıyı paylaş" hidden>Paylaş</button>
     </nav>
+    <p class="proto-note">Prototip: uykuya etkisi ve kullanım güvenliği doğrulanmamıştır.</p>
     <p id="share-feedback" class="share-feedback" role="status" hidden><span id="share-status"></span> <a id="share-url" href="https://cellular1973-ai.github.io/sp-ft-180/uyku-halkasi-200/" hidden>Uygulama bağlantısı</a></p>
     <div id="demo-screen">
     <section class="setup card" aria-labelledby="setup-title">
@@ -202,10 +230,6 @@
         </ol>
       </section>
     </div>
-    <section class="notes muted" aria-label="Prototip bilgisi">
-      <p>Bu yazılım prototipi cihaz bağlantısı kurmaz. Alan ve akım değerleri simülasyon hesabıdır.</p>
-      <p>Uykuya etkisi ve uyku sırasında kullanım güvenliği doğrulanmamıştır.</p>
-    </section>
     </div>
     <section id="design-screen" aria-labelledby="design-title" hidden>
       <div class="card design-card">
@@ -327,6 +351,10 @@
           <div class="formula-item"><strong>4. Faraday / ICNIRP &amp; Labirent Kanal</strong><code>E_rms = π · f · r · B_rms ≤ 100/f mV/m (1–10 Hz), 10 mV/m (10–25 Hz), 0,4·f mV/m (25 Hz üstü)  |  w_ch ≤ D / 4</code></div>
         </div>
       </section>
+    </section>
+    <section class="notes muted" aria-label="Prototip bilgisi">
+      <p>Bu yazılım prototipi cihaz bağlantısı kurmaz. Alan ve akım değerleri simülasyon hesabıdır.</p>
+      <p>Uykuya etkisi ve uyku sırasında kullanım güvenliği doğrulanmamıştır.</p>
     </section>
   </main>
   <script>
@@ -566,9 +594,20 @@
       if (active === 'demo') draw(elapsed);
     }
 
-    demoButton.addEventListener('click', () => showScreen('demo'));
-    designButton.addEventListener('click', () => showScreen('design'));
-    calcButton.addEventListener('click', () => showScreen('calc'));
+    // Her ekranın doğrudan bağlantısı: #demo, #tasarim, #hesap
+    const screenHashes = { demo: '#demo', design: '#tasarim', calc: '#hesap' };
+    const screenFromHash = () => Object.keys(screenHashes).find(key => screenHashes[key] === location.hash) || 'demo';
+
+    function openScreen(name) {
+      if (screenFromHash() !== name) history.pushState(null, '', screenHashes[name]);
+      showScreen(name);
+    }
+
+    demoButton.addEventListener('click', () => openScreen('demo'));
+    designButton.addEventListener('click', () => openScreen('design'));
+    calcButton.addEventListener('click', () => openScreen('calc'));
+    window.addEventListener('popstate', () => showScreen(screenFromHash()));
+    window.addEventListener('hashchange', () => showScreen(screenFromHash()));
 
     // Etkileşimli Bobin Hesaplayıcı (Biot-Savart, Wheeler, Joule, ICNIRP 2010, WO2024156638A1)
     const calcInputs = {
@@ -711,6 +750,7 @@
     shareButton.addEventListener('click', async () => {
       shareFeedback.hidden = true;
       shareUrl.hidden = true;
+      shareUrl.hash = screenFromHash() === 'demo' ? '' : screenHashes[screenFromHash()];
       try {
         if (navigator.share) {
           await navigator.share({ title: document.title, url: shareUrl.href });
@@ -730,6 +770,7 @@
     else window.addEventListener('resize', () => draw(elapsed));
     renderSettings();
     render();
+    showScreen(screenFromHash());
   </script>
 </body>
 </html>
